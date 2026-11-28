@@ -4,6 +4,7 @@ export * from './access-offline';
 export * from './api-client';
 export * from './auth';
 export * from './billing';
+export * from './calendar-month';
 export * from './dates';
 export * from './errors';
 export * from './member-app';

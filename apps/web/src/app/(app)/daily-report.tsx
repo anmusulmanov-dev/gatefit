@@ -17,7 +17,7 @@ import type { MemberScope } from './members/member-scope';
 import { useMemberLocations } from './members/member-ui';
 import { useCalendarDate, useMoney } from './plans/plan-ui';
 
-function Stat({
+export function Stat({
   label,
   value,
   hint,

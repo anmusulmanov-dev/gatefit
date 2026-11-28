@@ -2,8 +2,12 @@
 
 import {
   addDays,
+  calendarMonthTerm,
+  daysLeftInMonth,
   type DeskPaymentMethod,
+  firstOfNextMonth,
   localDate,
+  MONTH_END_WARNING_DAYS,
   newIdempotencyKey,
   type Page,
   type PlanDto,
@@ -85,12 +89,25 @@ export function SellDialog({
       item.restrictions.locationIds.includes(locationId),
   );
   const plan = available.find((item) => item.id === planId) ?? available[0] ?? null;
-  const endsOn = plan && start ? termEndDate(start, plan.durationValue, plan.durationUnit) : null;
+  // A calendar-month plan ends with the month and costs the share of it that is left; the
+  // API works it out the same way (packages/shared/src/calendar-month.ts).
+  const monthly =
+    plan?.term === 'calendar_month' && start
+      ? calendarMonthTerm(start, plan.durationValue, plan)
+      : null;
+  const endsOn = monthly
+    ? monthly.endsOn
+    : plan && start
+      ? termEndDate(start, plan.durationValue, plan.durationUnit)
+      : null;
+  const priceMinor = monthly?.priceMinor ?? plan?.priceMinor ?? '0';
+  const daysLeftThisMonth = start ? daysLeftInMonth(start) : 0;
+  const monthEnding = monthly !== null && daysLeftThisMonth <= MONTH_END_WARNING_DAYS;
   const free = plan?.priceMinor === '0';
-  const typed = plan ? (amount ?? toTyped(plan.priceMinor, plan.currency)) : '';
+  const typed = plan ? (amount ?? toTyped(priceMinor, plan.currency)) : '';
   const amountMinor = plan ? fromTyped(typed, plan.currency) : null;
   const leavesDebt =
-    plan !== null && amountMinor !== null && compareMinor(amountMinor, plan.priceMinor) < 0;
+    plan !== null && amountMinor !== null && compareMinor(amountMinor, priceMinor) < 0;
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -98,7 +115,7 @@ export function SellDialog({
       action.fail(plan ? t('billing.invalidAmount') : undefined);
       return;
     }
-    if (amountMinor !== null && compareMinor(amountMinor, plan.priceMinor) > 0) {
+    if (amountMinor !== null && compareMinor(amountMinor, priceMinor) > 0) {
       action.fail(t('errors.AMOUNT_EXCEEDS_BALANCE'));
       return;
     }
@@ -256,9 +273,50 @@ export function SellDialog({
                   max={today ? addDays(today, 90) : undefined}
                   onChange={(event) => {
                     setStartsOn(event.target.value);
+                    setAmount(null);
                   }}
                 />
               </Field>
+              {plan && monthly && !monthly.full && (
+                <div className="flex flex-col gap-1 text-sm">
+                  <p>
+                    {t('memberships.sell.prorated', {
+                      days: monthly.firstMonthDays,
+                      length: monthly.firstMonthLength,
+                      price: money(monthly.priceMinor, plan.currency),
+                      full: money(plan.priceMinor, plan.currency),
+                    })}
+                  </p>
+                  {plan.visitLimit !== null && monthly.visitLimit !== plan.visitLimit && (
+                    <p>
+                      {t('memberships.sell.proratedVisits', {
+                        visits: monthly.visitLimit ?? 0,
+                        full: plan.visitLimit,
+                      })}
+                    </p>
+                  )}
+                </div>
+              )}
+              {monthEnding && start && (
+                <div className="flex flex-col items-start gap-2 rounded-md bg-warn-soft p-3 text-sm text-warn-ink">
+                  <p>{t('memberships.sell.monthEnd', { days: daysLeftThisMonth })}</p>
+                  {today && firstOfNextMonth(start) <= addDays(today, 90) && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setStartsOn(firstOfNextMonth(start));
+                        setAmount(null);
+                      }}
+                    >
+                      {t('memberships.sell.startNextMonth', {
+                        date: date(firstOfNextMonth(start)),
+                      })}
+                    </Button>
+                  )}
+                </div>
+              )}
               {plan && !free && canTakePayment && (
                 <fieldset className="flex flex-col gap-3 rounded-lg border bg-card p-3 shadow-card">
                   <legend className="px-1 text-sm font-medium">{t('billing.sale.payment')}</legend>
@@ -286,7 +344,7 @@ export function SellDialog({
                       <p className="text-sm text-warn-ink">
                         {t('billing.sale.debt', {
                           amount: money(
-                            (BigInt(plan.priceMinor) - BigInt(amountMinor)).toString(),
+                            (BigInt(priceMinor) - BigInt(amountMinor)).toString(),
                             plan.currency,
                           ),
                         })}

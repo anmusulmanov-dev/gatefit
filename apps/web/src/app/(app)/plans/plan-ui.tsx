@@ -90,12 +90,14 @@ export function usePlanSummary() {
   return (
     plan: Pick<
       PlanDto,
-      'durationValue' | 'durationUnit' | 'visitLimit' | 'priceMinor' | 'currency'
+      'term' | 'durationValue' | 'durationUnit' | 'visitLimit' | 'priceMinor' | 'currency'
     >,
   ) =>
     [
       money(plan.priceMinor, plan.currency),
-      term(plan.durationValue, plan.durationUnit),
+      plan.term === 'calendar_month'
+        ? `${term(plan.durationValue, plan.durationUnit)} (${t('calendarMonth')})`
+        : term(plan.durationValue, plan.durationUnit),
       plan.visitLimit === null ? t('unlimitedVisits') : t('visits', { count: plan.visitLimit }),
     ].join(' · ');
 }

@@ -46,6 +46,7 @@ Uch daraja: platforma, tashkilot, filial. Huquqlar ruxsatlar (permissions) to'pl
 
 ### 3.2. Abonementlar va tariflar
 - F-2.1 (M) Tarif turlari: muddatli (kun, oy, yil), tashriflar soni bo'yicha, bir martalik, sinov.
+- F-2.1.1 (M) Kalendar oyi bo'yicha tarif. Tarifda muddat hisobi tanlanadi: "sotilgan kundan" (avvalgidek) yoki "kalendar oyi". Kalendar oyi tarifi (muddatli yoki tashriflar bo'yicha, 1–12 oy) qaysi kuni sotilmasin oyning oxirgi kunida tugaydi. Birinchi oy qolgan kunlar ulushiga qarab hisoblanadi: narx = tarif narxi × (birinchi oyning qolgan kunlari + keyingi to'liq oylar) / barcha oylar, 1000 so'mgacha yaxlitlanadi (boshqa valyutada 1 birlikkacha); tashriflar ham shu ulushda, eng kamida 1. 1-sanada sotilsa to'liq narx. Oyning oxirgi 10 kunida sotish oynasi ogohlantiradi va abonementni keyingi oyning 1-sanasidan boshlashni taklif qiladi. Eski tariflar "sotilgan kundan" bo'lib qoladi. Joriy etildi (2026-11-29, `docs/ADR/0016-calendar-month-plans.md`).
 - F-2.2 (M) Cheklovlar: kirish vaqti oralig'i, hafta kunlari, kuniga tashriflar soni, filiallar ro'yxati.
 - F-2.3 (M) Muddat tugashini avtomatik hisoblash va holatni o'zgartirish.
 - F-2.4 (M) Muzlatish: qo'lda va a'zo so'rovi bilan, limit va narx bilan.
@@ -100,6 +101,7 @@ Uch daraja: platforma, tashkilot, filial. Huquqlar ruxsatlar (permissions) to'pl
 
 ### 3.8. Hisobotlar
 - F-8.1 (M) Kunlik xulosa: tushum, yangi a'zolar, tashriflar, muddati tugayotganlar.
+- F-8.1.1 (M) Oy xulosasi (bosh sahifada, filial va oy bo'yicha): sof tushum va to'lov usullari, tariflar bo'yicha sotilgan abonementlar (soni va summasi), tashriflar, shu oyda tugagan abonementlardan nechtasi yangilangani va yangilamaganlar ro'yxati (telefoni bilan). Joriy etildi (2026-11-29).
 - F-8.2 (1) MRR, o'rtacha chek, qarzlar, to'lov usullari.
 - F-8.3 (1) Churn, saqlanish, faollik, gavjum soatlar.
 - F-8.4 (1) Xodimlar: sotuv, komissiya.

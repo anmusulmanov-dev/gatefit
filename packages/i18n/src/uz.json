@@ -724,7 +724,8 @@
       "perDay": "kuniga {count} tagacha",
       "noFreeze": "muzlatib bo'lmaydi",
       "freeze": "muzlatish {days} kungacha, {times} marta, narxi {fee}",
-      "freezeFree": "muzlatish {days} kungacha, {times} marta, bepul"
+      "freezeFree": "muzlatish {days} kungacha, {times} marta, bepul",
+      "calendarMonth": "oy oxirigacha"
     },
     "fields": {
       "name": "Nomi",
@@ -754,7 +755,13 @@
       "freezeFee": "Muzlatish narxi",
       "freezeFeeHint": "{currency} da; 0 — bepul",
       "active": "Sotuvda",
-      "activeHint": "Sotuvdan olingan tarif boshqa sotilmaydi; sotilgan abonementlar o'zgarmaydi."
+      "activeHint": "Sotuvdan olingan tarif boshqa sotilmaydi; sotilgan abonementlar o'zgarmaydi.",
+      "term": "Muddat hisobi",
+      "termHint": "Kalendar oyi: abonement oy oxirida tugaydi. Oy o'rtasida ulansa narx va tashriflar oyning qolgan kunlariga qarab kamayadi."
+    },
+    "terms": {
+      "rolling": "Sotilgan kundan",
+      "calendar_month": "Kalendar oyi (oy oxirigacha)"
     }
   },
   "memberships": {
@@ -782,7 +789,11 @@
       "startsOn": "Birinchi kun",
       "endsOn": "Oxirgi kun: {date}",
       "noPlans": "Bu filialda sotuvdagi tarif yo'q. \"Tariflar\" bo'limida qo'shing.",
-      "confirm": "Sotish"
+      "confirm": "Sotish",
+      "prorated": "Oyning {days} kuni qoldi ({length} kundan): narx {price}, to'liq narx {full}.",
+      "proratedVisits": "Tashriflar: {visits} ta ({full} ta o'rniga).",
+      "monthEnd": "Oy tugashiga {days} kun qoldi. Kunlik sotish yoki abonementni keyingi oydan boshlash foydaliroq.",
+      "startNextMonth": "{date} dan boshlash"
     },
     "freeze": {
       "action": "Muzlatish",
@@ -1015,7 +1026,21 @@
     "count": "{count} ta to'lov",
     "noPayments": "Bu kunda to'lov yo'q.",
     "expiringTitle": "Bir hafta ichida tugaydigan abonementlar",
-    "noExpiring": "Bir hafta ichida tugaydigan abonement yo'q."
+    "noExpiring": "Bir hafta ichida tugaydigan abonement yo'q.",
+    "monthly": {
+      "title": "Oy xulosasi",
+      "month": "Oy",
+      "sold": "Sotilgan abonementlar",
+      "newMembers": "{count} yangi a'zo",
+      "renewed": "Yangilaganlar",
+      "renewedHint": "shu oyda tugagan abonementlardan",
+      "byPlan": "Tariflar bo'yicha sotuv",
+      "count": "{count} ta",
+      "noSales": "Bu oyda abonement sotilmagan.",
+      "noPayments": "Bu oyda to'lov yo'q.",
+      "notRenewedTitle": "Abonementi tugab, yangilamaganlar",
+      "noneNotRenewed": "Hamma yangilagan."
+    }
   },
   "messages": {
     "intro": "Klub yuboradigan SMS matnlari. Jingalak qavsdagi o'zgaruvchilar har bir a'zo uchun to'ldiriladi. Har yangi matn Eskiz'da tasdiqlanishi kerak.",

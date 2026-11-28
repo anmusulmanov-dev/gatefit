@@ -84,6 +84,14 @@ enum PlanType {
   @@map("plan_type")
 }
 
+// How a membership's dates are laid out (packages/shared/src/plans.ts PLAN_TERMS).
+enum PlanTerm {
+  rolling
+  calendar_month
+
+  @@map("plan_term")
+}
+
 enum DurationUnit {
   day
   month
@@ -435,6 +443,8 @@ model Plan {
   name           String
   description    String?
   type           PlanType
+  // calendar_month: memberships end with a calendar month and a late start is prorated.
+  term           PlanTerm     @default(rolling)
   durationValue  Int          @map("duration_value")
   durationUnit   DurationUnit @map("duration_unit")
   // null: unlimited visits within the term.

@@ -2,6 +2,9 @@ import {
   type DailyReportDto,
   type DailyReportQuery,
   dailyReportQuerySchema,
+  type MonthlyReportDto,
+  type MonthlyReportQuery,
+  monthlyReportQuerySchema,
 } from '@gatefit/shared';
 import { Controller, Get, Query, Req } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -32,5 +35,17 @@ export class ReportsController {
     @Req() req: AppRequest,
   ): Promise<DailyReportDto> {
     return this.reports.daily(this.tenantDb.tx, staffCaller(req), query);
+  }
+
+  @Get('monthly')
+  @RequirePermission('reports.daily')
+  @ApiOperation({
+    summary: "A location's month: takings, sales by plan, visits, memberships not renewed",
+  })
+  monthly(
+    @Query(new ZodPipe(monthlyReportQuerySchema)) query: MonthlyReportQuery,
+    @Req() req: AppRequest,
+  ): Promise<MonthlyReportDto> {
+    return this.reports.monthly(this.tenantDb.tx, staffCaller(req), query);
   }
 }

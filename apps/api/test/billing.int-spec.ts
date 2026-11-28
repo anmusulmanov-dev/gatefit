@@ -294,11 +294,11 @@ describe('Payments and cash desk (integration)', () => {
 
     it('is picked up by the hourly job across organizations', async () => {
       // Owed from a minute ago by the real clock.
-      t.clock.set(new Date(Date.now() - 2 * 86_400_000));
+      const twoDaysAgo = new Date(Date.now() - 2 * 86_400_000);
+      t.clock.set(twoDaysAgo);
       const member = await createMember();
-      const sale = await sell(member.id, {
-        dueOn: new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10),
-      });
+      // The location's date, not UTC's: they differ for five hours a night.
+      const sale = await sell(member.id, { dueOn: localDate(twoDaysAgo, 'Asia/Tashkent') });
       t.clock.reset();
       await admin.invoice.update({
         where: { id: sale.invoice?.id },

@@ -59,6 +59,16 @@ export const dailyReportQuerySchema = z.object({
 });
 export type DailyReportQuery = z.infer<typeof dailyReportQuerySchema>;
 
+export const monthlyReportQuerySchema = z.object({
+  locationId: z.uuid(),
+  /** `YYYY-MM` in the location's calendar; this month there when omitted. */
+  month: z
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Month as YYYY-MM')
+    .optional(),
+});
+export type MonthlyReportQuery = z.infer<typeof monthlyReportQuerySchema>;
+
 export interface NotificationTemplateDto {
   key: NotificationTemplateKey;
   locale: TemplateLocale;
@@ -108,4 +118,30 @@ export interface DailyReportDto {
   visits: { entries: number; members: number; refused: number };
   /** Memberships of this location whose last day is within the next 7 days. */
   expiring: ExpiringMembershipDto[];
+}
+
+/** Memberships of one plan sold in a month, at the prices they were sold for. */
+export interface MonthlySalesLineDto {
+  planName: string;
+  count: number;
+  amountMinor: string;
+}
+
+/** One location's calendar month (docs/TZ.md F-8.1.1): the month-end summary. */
+export interface MonthlyReportDto {
+  /** `YYYY-MM`, and its first and last day. */
+  month: string;
+  firstDay: string;
+  lastDay: string;
+  location: { id: string; name: string; timezone: string };
+  currency: string;
+  revenue: DailyRevenueLineDto[];
+  refundsMinor: string;
+  netMinor: string;
+  /** Memberships sold in the month (not brought in by an import, not cancelled). */
+  sales: MonthlySalesLineDto[];
+  newMembers: number;
+  visits: { entries: number; members: number; refused: number };
+  /** Memberships whose last day falls in the month, and how many of them have a successor. */
+  ending: { total: number; renewed: number; notRenewed: ExpiringMembershipDto[] };
 }
