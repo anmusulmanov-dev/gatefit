@@ -168,6 +168,7 @@ describe('Plans and memberships (integration)', () => {
         name: 'Monthly',
         description: 'Gym',
         type: 'duration',
+        term: 'rolling',
         durationValue: 1,
         durationUnit: 'month',
         visitLimit: null,

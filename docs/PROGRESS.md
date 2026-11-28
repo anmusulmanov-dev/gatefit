@@ -38,6 +38,31 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 | Zal logosi (F-10.7)               | Tayyor (2026-11-27)                         |
 | gatefit.uz internetda (tunnel)    | Tayyor (2026-11-28)                         |
 | Qabulxona kodi (F-9.1.1)          | Tayyor (2026-11-28)                         |
+| Kalendar oyi tarifi, oy xulosasi  | Tayyor (2026-11-29)                         |
+
+## 2026-11-29 — Kalendar oyi bo'yicha tariflar (F-2.1.1) va oy xulosasi (F-8.1.1)
+
+### Qilindi
+
+- Tarifga "Muddat hisobi": sotilgan kundan (eski) yoki kalendar oyi. Migratsiya `plan_term` (jadval eski, RLS o'zgarmaydi).
+- Kalendar oyi tarifi oy oxirida tugaydi; oy o'rtasida sotilsa narx (1000 so'mgacha) va tashriflar qolgan kunlarga bo'linadi. Hisob `packages/shared/src/calendar-month.ts`, API va veb bir xil.
+- Sotish oynasi: qisqartirilgan narx va tashriflar, oyning oxirgi 10 kunida ogohlantirish va "keyingi oydan boshlash" tugmasi.
+- Bosh sahifada oy xulosasi: sof tushum, tariflar bo'yicha sotuv, tashriflar, yangilaganlar soni va yangilamaganlar ro'yxati. `GET /reports/monthly`.
+- Abonement sotilgan vaqti endi `Clock` dan (`created_at`).
+- ADR 0016.
+
+### Tekshirildi
+
+- `calendar-month.spec.ts` (10 ta), `calendar-month-plans.int-spec.ts` (7 ta), lint, typecheck, to'liq test va e2e.
+
+### Qoldi
+
+- Anvar bilan aniqlashtirish: "/" bilan yozilgan ikki narx, ulush mashg'ulot kunlari bo'yicha bo'lishi, qabulxona chegirmasi (ADR 0016 ochiq savollar). Personal trener (F-5.4) keyinga.
+- Seed'ga kalendar oyi tarifi qo'shilmadi: staging seed'i Brothers ishlatayotgan demo tashkilotga yozadi.
+
+### Ma'lum muammolar
+
+- Oy xulosasidagi "yangi a'zolar" a'zoning `created_at` iga qaraydi, u bazaning `now()` i bilan yoziladi (`Clock` emas).
 
 ## 2026-11-28 — A'zo ilovasida tashriflar soni yangilanadi
 

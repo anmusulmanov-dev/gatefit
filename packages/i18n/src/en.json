@@ -724,7 +724,8 @@
       "perDay": "up to {count} a day",
       "noFreeze": "cannot be frozen",
       "freeze": "freeze up to {days} days, {times} times, fee {fee}",
-      "freezeFree": "freeze up to {days} days, {times} times, free"
+      "freezeFree": "freeze up to {days} days, {times} times, free",
+      "calendarMonth": "to the month's end"
     },
     "fields": {
       "name": "Name",
@@ -754,7 +755,13 @@
       "freezeFee": "Fee per freeze",
       "freezeFeeHint": "In {currency}; 0 for free",
       "active": "On sale",
-      "activeHint": "A withdrawn plan is no longer sold; memberships already sold are not affected."
+      "activeHint": "A withdrawn plan is no longer sold; memberships already sold are not affected.",
+      "term": "Term",
+      "termHint": "Calendar month: the membership ends at the end of the month. Bought mid-month, the price and visits shrink to the days left."
+    },
+    "terms": {
+      "rolling": "From the day of sale",
+      "calendar_month": "Calendar month (to the month's end)"
     }
   },
   "memberships": {
@@ -782,7 +789,11 @@
       "startsOn": "First day",
       "endsOn": "Last day: {date}",
       "noPlans": "No plans on sale at this location. Add one under Plans.",
-      "confirm": "Sell"
+      "confirm": "Sell",
+      "prorated": "{days} of the month's {length} days left: price {price}, full price {full}.",
+      "proratedVisits": "Visits: {visits} instead of {full}.",
+      "monthEnd": "{days} days left in the month. A single visit, or a membership starting next month, is the better buy.",
+      "startNextMonth": "Start on {date}"
     },
     "freeze": {
       "action": "Freeze",
@@ -1015,7 +1026,21 @@
     "count": "{count, plural, one {# payment} other {# payments}}",
     "noPayments": "No payments that day.",
     "expiringTitle": "Memberships ending within a week",
-    "noExpiring": "None end within a week."
+    "noExpiring": "None end within a week.",
+    "monthly": {
+      "title": "Month summary",
+      "month": "Month",
+      "sold": "Memberships sold",
+      "newMembers": "{count} new members",
+      "renewed": "Renewed",
+      "renewedHint": "of the memberships that ended this month",
+      "byPlan": "Sales by plan",
+      "count": "{count} sold",
+      "noSales": "No memberships sold this month.",
+      "noPayments": "No payments this month.",
+      "notRenewedTitle": "Ended and not renewed",
+      "noneNotRenewed": "Everyone has renewed."
+    }
   },
   "messages": {
     "intro": "Texts of the SMS the club sends. Placeholders in braces are filled in for each member. Eskiz must approve every new text before it can be sent.",

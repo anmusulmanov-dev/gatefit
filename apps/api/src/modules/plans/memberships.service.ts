@@ -1,5 +1,6 @@
 import {
   addDays,
+  calendarMonthTerm,
   daysBetween,
   type EntryMembership,
   ErrorCode,
@@ -12,6 +13,7 @@ import {
   type MembershipSellInput,
   type MembershipStatus,
   type MembershipSummaryDto,
+  type MonthlySalesLineDto,
   type Page,
   type PageQuery,
   type SaleDto,
@@ -182,7 +184,21 @@ export class MembershipsService implements MembershipFacts {
     const today = localDate(now, location.timezone);
     const startsOn = input.startsOn ?? today;
     const offset = daysBetween(today, startsOn);
-    const endsOn = termEndDate(startsOn, plan.durationValue, plan.durationUnit);
+    const planVisits = plan.type === 'single' ? 1 : plan.visitLimit;
+    // A calendar-month plan ends with the month; a late start pays for what is left of it.
+    const monthly =
+      plan.term === 'calendar_month'
+        ? calendarMonthTerm(startsOn, plan.durationValue, {
+            priceMinor: plan.priceMinor.toString(),
+            currency: plan.currency,
+            visitLimit: planVisits,
+          })
+        : null;
+    const endsOn = monthly
+      ? monthly.endsOn
+      : termEndDate(startsOn, plan.durationValue, plan.durationUnit);
+    const priceMinor = monthly ? BigInt(monthly.priceMinor) : plan.priceMinor;
+    const visitLimit = monthly ? monthly.visitLimit : planVisits;
     if (offset < -SELL_DAYS_BACK || offset > SELL_DAYS_AHEAD || endsOn < today) {
       throw unprocessable(
         ErrorCode.INVALID_START_DATE,
@@ -193,7 +209,6 @@ export class MembershipsService implements MembershipFacts {
         },
       );
     }
-    const visitLimit = plan.type === 'single' ? 1 : plan.visitLimit;
     const terms: MembershipTerms = {
       startsOn,
       endsOn,
@@ -211,7 +226,7 @@ export class MembershipsService implements MembershipFacts {
         planName: plan.name,
         planType: plan.type,
         visitLimit,
-        priceMinor: plan.priceMinor,
+        priceMinor,
         currency: plan.currency,
         restrictions,
         freezeMaxDays: plan.freezeMaxDays,
@@ -226,6 +241,7 @@ export class MembershipsService implements MembershipFacts {
         status: statusOn(terms, today),
         statusChangesAt: nextStatusChange(terms, now, location.timezone),
         soldBy: caller.actor.userId,
+        createdAt: now,
       },
       include: membershipInclude,
     });
@@ -243,11 +259,14 @@ export class MembershipsService implements MembershipFacts {
         startsOn,
         endsOn,
         status: row.status,
+        ...(monthly && !monthly.full
+          ? { planPriceMinor: plan.priceMinor.toString(), planVisitLimit: planVisits }
+          : {}),
       },
     });
     let invoice: SaleDto['invoice'] = null;
     let payment: SaleDto['payment'] = null;
-    if (plan.priceMinor > 0n) {
+    if (priceMinor > 0n) {
       const charged = await this.invoices.charge(tx, caller, {
         memberId,
         locationId,
@@ -258,7 +277,7 @@ export class MembershipsService implements MembershipFacts {
             kind: 'membership',
             description: plan.name,
             quantity: 1,
-            unitMinor: plan.priceMinor,
+            unitMinor: priceMinor,
             membershipId: row.id,
           },
         ],
@@ -779,6 +798,87 @@ export class MembershipsService implements MembershipFacts {
         ? [{ membershipId: row.id, member, planName: row.planName, endsOn: isoDate(row.endsOn) }]
         : [];
     });
+  }
+
+  /**
+   * Memberships sold at a location between two instants, by plan, at the price they were
+   * sold for: for the monthly report. Imported and cancelled ones are left out.
+   */
+  async salesBetween(
+    tx: TenantTransaction,
+    locationId: string,
+    from: Date,
+    to: Date,
+  ): Promise<MonthlySalesLineDto[]> {
+    const groups = await tx.membership.groupBy({
+      by: ['planName'],
+      where: {
+        locationId,
+        importId: null,
+        cancelledAt: null,
+        deletedAt: null,
+        createdAt: { gte: from, lt: to },
+      },
+      _count: { _all: true },
+      _sum: { priceMinor: true },
+    });
+    return groups
+      .map((group) => ({
+        planName: group.planName,
+        count: group._count._all,
+        amountMinor: (group._sum.priceMinor ?? 0n).toString(),
+      }))
+      .sort((a, b) => b.count - a.count || a.planName.localeCompare(b.planName));
+  }
+
+  /**
+   * Memberships of a location whose last day falls between two calendar days (inclusive),
+   * and which of them the member has renewed: a later-ending membership anywhere in the
+   * organization. Those not renewed are listed, one per member, for the desk to call.
+   */
+  async renewalsBetween(
+    tx: TenantTransaction,
+    locationId: string,
+    firstDay: string,
+    lastDay: string,
+  ): Promise<{ total: number; renewed: number; notRenewed: ExpiringMembershipDto[] }> {
+    const ending = await tx.membership.findMany({
+      where: {
+        locationId,
+        cancelledAt: null,
+        deletedAt: null,
+        endsOn: { gte: dateColumn(firstDay), lte: dateColumn(lastDay) },
+      },
+      select: { id: true, memberId: true, planName: true, endsOn: true },
+      orderBy: [{ endsOn: 'asc' }, { id: 'asc' }],
+    });
+    const memberIds = [...new Set(ending.map((row) => row.memberId))];
+    const latest = await tx.membership.groupBy({
+      by: ['memberId'],
+      where: { memberId: { in: memberIds }, cancelledAt: null, deletedAt: null },
+      _max: { endsOn: true },
+    });
+    const lastEnd = new Map(latest.map((row) => [row.memberId, row._max.endsOn]));
+    const open = ending.filter((row) => {
+      const last = lastEnd.get(row.memberId);
+      return !last || last.getTime() <= row.endsOn.getTime();
+    });
+    const byMember = new Map(open.map((row) => [row.memberId, row]));
+    const shown = [...byMember.values()].slice(0, 200);
+    const contacts = await this.members.contactsOf(
+      tx,
+      shown.map((row) => row.memberId),
+    );
+    return {
+      total: ending.length,
+      renewed: ending.length - open.length,
+      notRenewed: shown.flatMap((row) => {
+        const member = contacts.get(row.memberId);
+        return member
+          ? [{ membershipId: row.id, member, planName: row.planName, endsOn: isoDate(row.endsOn) }]
+          : [];
+      }),
+    };
   }
 
   // --- for entry control (the access module) ---

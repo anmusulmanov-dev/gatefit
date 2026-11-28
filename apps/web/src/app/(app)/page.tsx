@@ -4,6 +4,7 @@ import { getSession } from '@/lib/session';
 
 import { DailyReport } from './daily-report';
 import { memberScope } from './members/member-scope';
+import { MonthlyReport } from './monthly-report';
 
 export default async function HomePage() {
   const t = await getTranslations();
@@ -19,6 +20,7 @@ export default async function HomePage() {
         {!canReport && <p className="text-muted-foreground">{t('web.home.subtitle')}</p>}
       </div>
       {canReport && <DailyReport scope={await memberScope()} />}
+      {canReport && <MonthlyReport scope={await memberScope()} />}
     </div>
   );
 }

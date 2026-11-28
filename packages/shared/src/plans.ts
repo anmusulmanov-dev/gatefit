@@ -15,6 +15,21 @@ import { minorAmountSchema } from './platform';
 export const PLAN_TYPES = ['duration', 'visits', 'single', 'trial'] as const;
 export type PlanType = (typeof PLAN_TYPES)[number];
 
+/**
+ * How a membership's dates are laid out. `rolling`: from the day it starts, for the plan's
+ * duration (15 January + 1 month runs to 14 February). `calendar_month`: to the end of a
+ * calendar month, whatever day it starts; a late start pays and gets visits for the part of
+ * the month that is left (docs/TZ.md F-2.1.1).
+ */
+export const PLAN_TERMS = ['rolling', 'calendar_month'] as const;
+export type PlanTerm = (typeof PLAN_TERMS)[number];
+
+/** Plan types a calendar-month term suits: a single visit or a trial has no month. */
+export const CALENDAR_MONTH_PLAN_TYPES: readonly PlanType[] = ['duration', 'visits'];
+
+/** A calendar-month plan lasts at most this many months. */
+export const CALENDAR_MONTH_MAX_MONTHS = 12;
+
 const timeOfDaySchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Time as HH:MM');
 
 /** Entry is allowed from `from` (inclusive) to `to` (exclusive), in the location's time. */
@@ -73,6 +88,7 @@ const planFields = {
   name: planNameSchema,
   description: descriptionSchema.nullish(),
   type: z.enum(PLAN_TYPES),
+  term: z.enum(PLAN_TERMS).default('rolling'),
   durationValue: z.number().int().min(1).max(3650),
   durationUnit: z.enum(DURATION_UNITS),
   /** Visits the membership includes: required for `visits`, 1 for `single`, optional for `trial`. */
@@ -85,6 +101,7 @@ const planFields = {
 /** Rules that tie the fields of a plan together; shared by create and by the merged update. */
 export function planShapeIssues(plan: {
   type: PlanType;
+  term: PlanTerm;
   visitLimit?: number | null;
   durationValue: number;
   durationUnit: DurationUnit;
@@ -98,6 +115,20 @@ export function planShapeIssues(plan: {
   }
   if (plan.type === 'single' && plan.visitLimit != null && plan.visitLimit !== 1) {
     issues.push({ path: 'visitLimit', message: 'A single visit is one visit' });
+  }
+  if (plan.term === 'calendar_month') {
+    if (!CALENDAR_MONTH_PLAN_TYPES.includes(plan.type)) {
+      issues.push({
+        path: 'term',
+        message: 'Only duration and visits plans run by calendar month',
+      });
+    }
+    if (plan.durationUnit !== 'month' || plan.durationValue > CALENDAR_MONTH_MAX_MONTHS) {
+      issues.push({
+        path: 'durationUnit',
+        message: `A calendar-month plan lasts 1 to ${String(CALENDAR_MONTH_MAX_MONTHS)} months`,
+      });
+    }
   }
   const days = { day: 1, month: 31, year: 366 }[plan.durationUnit] * plan.durationValue;
   if (days > 3660) {
@@ -119,6 +150,7 @@ export const planUpdateSchema = z
     name: planFields.name.optional(),
     description: descriptionSchema.nullable().optional(),
     type: planFields.type.optional(),
+    term: z.enum(PLAN_TERMS).optional(),
     durationValue: planFields.durationValue.optional(),
     durationUnit: planFields.durationUnit.optional(),
     visitLimit: z.number().int().min(1).max(1000).nullable().optional(),
@@ -146,6 +178,7 @@ export interface PlanDto {
   name: string;
   description: string | null;
   type: PlanType;
+  term: PlanTerm;
   durationValue: number;
   durationUnit: DurationUnit;
   visitLimit: number | null;

@@ -10,7 +10,10 @@ import {
   type OrganizationDto,
   planCreateSchema,
   type PlanDto,
+  CALENDAR_MONTH_PLAN_TYPES,
+  PLAN_TERMS,
   PLAN_TYPES,
+  type PlanTerm,
   type PlanType,
   planUpdateSchema,
 } from '@gatefit/shared';
@@ -55,6 +58,7 @@ export function PlanDialog({
   const [name, setName] = useState(plan?.name ?? '');
   const [description, setDescription] = useState(plan?.description ?? '');
   const [type, setType] = useState<PlanType>(plan?.type ?? 'duration');
+  const [term, setTerm] = useState<PlanTerm>(plan?.term ?? 'rolling');
   const [durationValue, setDurationValue] = useState(String(plan?.durationValue ?? 1));
   const [durationUnit, setDurationUnit] = useState<DurationUnit>(plan?.durationUnit ?? 'month');
   const [visitLimit, setVisitLimit] = useState(String(plan?.visitLimit ?? ''));
@@ -77,6 +81,8 @@ export function PlanDialog({
   const [isActive, setIsActive] = useState(plan?.isActive ?? true);
 
   const hasVisitLimit = type === 'visits' || type === 'trial';
+  const canBeMonthly = CALENDAR_MONTH_PLAN_TYPES.includes(type);
+  const monthly = canBeMonthly && term === 'calendar_month';
 
   function toggle<T>(set: Set<T>, value: T, on: boolean): Set<T> {
     const next = new Set(set);
@@ -98,8 +104,9 @@ export function PlanDialog({
       name,
       description,
       type,
+      term: monthly ? term : 'rolling',
       durationValue: wholeNumber(durationValue),
-      durationUnit,
+      durationUnit: monthly ? 'month' : durationUnit,
       visitLimit: type === 'single' ? 1 : hasVisitLimit ? wholeNumber(visitLimit) : null,
       priceMinor,
       restrictions: {
@@ -174,6 +181,23 @@ export function PlanDialog({
               ))}
             </Select>
           </Field>
+          {canBeMonthly && (
+            <Field id="plan-term" label={t('plans.fields.term')}>
+              <Select
+                id="plan-term"
+                value={term}
+                onChange={(event) => {
+                  setTerm(event.target.value as PlanTerm);
+                }}
+              >
+                {PLAN_TERMS.map((value) => (
+                  <option key={value} value={value}>
+                    {t(`plans.terms.${value}`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
           <Field id="plan-duration" label={t('plans.fields.duration')}>
             <div className="flex gap-2">
               <Input
@@ -189,7 +213,8 @@ export function PlanDialog({
               />
               <Select
                 aria-label={t('plans.fields.durationUnit')}
-                value={durationUnit}
+                value={monthly ? 'month' : durationUnit}
+                disabled={monthly}
                 onChange={(event) => {
                   setDurationUnit(event.target.value as DurationUnit);
                 }}
@@ -236,6 +261,7 @@ export function PlanDialog({
             />
           </Field>
         </div>
+        {monthly && <p className="text-sm text-muted-foreground">{t('plans.fields.termHint')}</p>}
         <Field
           id="plan-description"
           label={t('plans.fields.description')}
