@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  type DeskPaymentMethod,
-  localDate,
-  newIdempotencyKey,
-  type ProductDto,
-  type ShopSaleDto,
-} from '@gatefit/shared';
+import { localDate, newIdempotencyKey, type ProductDto, type ShopSaleDto } from '@gatefit/shared';
 import { useTranslations } from 'next-intl';
 import { type SubmitEvent, useState } from 'react';
 
@@ -19,13 +13,14 @@ import { Select } from '@/components/ui/select';
 import { api } from '@/lib/api';
 import { useApiAction } from '@/lib/use-api';
 
+import { compareMinor, openReceipt } from '../billing/billing-ui';
 import {
-  compareMinor,
-  fromTyped,
-  openReceipt,
-  PaymentMethodSelect,
-  toTyped,
-} from '../billing/billing-ui';
+  paymentFields,
+  type PaymentRow,
+  PaymentSplitFields,
+  singleRow,
+  splitSum,
+} from '../billing/payment-split';
 import { useMoney } from '../plans/plan-ui';
 import { type LineDraft, LineFields, useProducts, useUnitLabel, wholeNumber } from './shop-ui';
 
@@ -63,9 +58,9 @@ export function ShopSaleDialog({
   const [draft, setDraft] = useState<LineDraft>({ productId: '', unitId: '', quantity: '1' });
   const [cart, setCart] = useState<CartLine[]>([]);
   const [toMember, setToMember] = useState(member !== null);
-  const [method, setMethod] = useState<DeskPaymentMethod>('cash');
   /** null: the full total. */
-  const [amount, setAmount] = useState<string | null>(null);
+  /** null: the whole total in cash. */
+  const [rows, setRows] = useState<PaymentRow[] | null>(null);
   const [dueOn, setDueOn] = useState('');
   const [sale, setSale] = useState<ShopSaleDto | null>(null);
 
@@ -76,8 +71,10 @@ export function ShopSaleDialog({
     return BigInt(unit?.priceMinor ?? '0') * BigInt(line.quantity);
   };
   const total = cart.reduce((sum, line) => sum + priceOf(line), 0n).toString();
-  const typed = toMember && amount !== null ? amount : toTyped(total, currency);
-  const amountMinor = fromTyped(typed, currency);
+  // A walk-in pays the whole total: with one method the amount follows the cart.
+  const paymentRows =
+    rows && (toMember || rows.length > 1) ? rows : singleRow(total, currency, rows?.[0]?.method);
+  const amountMinor = splitSum(paymentRows, currency);
   const leavesDebt = amountMinor !== null && compareMinor(amountMinor, total) < 0;
   const today = localDate(new Date(), location.timezone);
 
@@ -91,7 +88,7 @@ export function ShopSaleDialog({
     action.reset();
     setCart((lines) => [...lines, { product, unitId: draft.unitId, quantity }]);
     setDraft({ productId: '', unitId: '', quantity: '1' });
-    setAmount(null);
+    setRows(null);
   }
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -120,7 +117,7 @@ export function ShopSaleDialog({
               unitId: line.unitId,
               quantity: line.quantity,
             })),
-            ...(amountMinor !== '0' ? { payment: { method, amountMinor } } : {}),
+            ...paymentFields(paymentRows, currency),
             ...(leavesDebt && dueOn ? { dueOn } : {}),
           },
           { idempotencyKey },
@@ -242,7 +239,7 @@ export function ShopSaleDialog({
                         variant="ghost"
                         onClick={() => {
                           setCart((lines) => lines.filter((_, at) => at !== index));
-                          setAmount(null);
+                          setRows(null);
                         }}
                       >
                         {t('shop.sale.remove')}
@@ -261,28 +258,17 @@ export function ShopSaleDialog({
           {cart.length > 0 && (
             <fieldset className="flex flex-col gap-3 rounded-lg border bg-card p-3 shadow-card">
               <legend className="px-1 text-sm font-medium">{t('billing.sale.payment')}</legend>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field id="shop-sale-method" label={t('billing.method')}>
-                  <PaymentMethodSelect id="shop-sale-method" value={method} onChange={setMethod} />
-                </Field>
-                <Field
-                  id="shop-sale-amount"
-                  label={t('billing.amount')}
-                  hint={
-                    toMember ? t('billing.amountHint', { currency }) : t('shop.sale.walkInFull')
-                  }
-                >
-                  <Input
-                    id="shop-sale-amount"
-                    inputMode="decimal"
-                    value={typed}
-                    disabled={!toMember}
-                    onChange={(event) => {
-                      setAmount(event.target.value);
-                    }}
-                  />
-                </Field>
-              </div>
+              <PaymentSplitFields
+                idPrefix="shop-sale"
+                rows={paymentRows}
+                onChange={setRows}
+                currency={currency}
+                totalMinor={total}
+                amountHint={
+                  toMember ? t('billing.amountHint', { currency }) : t('shop.sale.walkInFull')
+                }
+                lockSingleAmount={!toMember}
+              />
               {toMember && leavesDebt && (
                 <>
                   <p className="text-sm text-warn-ink">

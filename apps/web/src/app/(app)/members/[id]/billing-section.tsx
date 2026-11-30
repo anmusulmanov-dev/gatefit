@@ -1,35 +1,32 @@
 'use client';
 
-import {
-  type DeskPaymentMethod,
-  type InvoiceDto,
-  newIdempotencyKey,
-  type Page,
-  type PaymentDto,
-} from '@gatefit/shared';
+import { type InvoiceDto, newIdempotencyKey, type Page, type PaymentDto } from '@gatefit/shared';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type SubmitEvent, useState } from 'react';
 
-import { Field, FormActions, FormMessage } from '@/components/form';
+import { FormActions, FormMessage } from '@/components/form';
 import { Empty, LoadFailed, Loading } from '@/components/page-states';
 import { useCan } from '@/components/staff-session';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { api } from '@/lib/api';
 import { useApiAction, useApiGet } from '@/lib/use-api';
 
 import {
   compareMinor,
-  fromTyped,
   InvoiceStatusBadge,
   openReceipt,
-  PaymentMethodSelect,
-  toTyped,
   useItemLabel,
   useMethodName,
 } from '../../billing/billing-ui';
+import {
+  paymentFields,
+  type PaymentRow,
+  PaymentSplitFields,
+  singleRow,
+  splitSum,
+} from '../../billing/payment-split';
 import { RefundDialog } from '../../billing/refund-dialog';
 import { useCalendarDate, useMoney } from '../../plans/plan-ui';
 
@@ -266,12 +263,13 @@ function PayDialog({
   const action = useApiAction();
   const money = useMoney();
   const [idempotencyKey] = useState(newIdempotencyKey);
-  const [method, setMethod] = useState<DeskPaymentMethod>('cash');
-  const [amount, setAmount] = useState(toTyped(invoice.balanceMinor, invoice.currency));
+  const [rows, setRows] = useState<PaymentRow[]>(() =>
+    singleRow(invoice.balanceMinor, invoice.currency),
+  );
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const amountMinor = fromTyped(amount, invoice.currency);
+    const amountMinor = splitSum(rows, invoice.currency);
     if (amountMinor === null || amountMinor === '0') {
       action.fail(t('billing.invalidAmount'));
       return;
@@ -282,7 +280,14 @@ function PayDialog({
     }
     action.run(
       () =>
-        api.post(`/invoices/${invoice.id}/payments`, { method, amountMinor }, { idempotencyKey }),
+        api.post(
+          `/invoices/${invoice.id}/payments`,
+          (() => {
+            const fields = paymentFields(rows, invoice.currency);
+            return 'payment' in fields ? fields.payment : fields;
+          })(),
+          { idempotencyKey },
+        ),
       onDone,
     );
   }
@@ -299,26 +304,14 @@ function PayDialog({
       })}
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field id="pay-method" label={t('billing.method')}>
-            <PaymentMethodSelect id="pay-method" value={method} onChange={setMethod} />
-          </Field>
-          <Field
-            id="pay-amount"
-            label={t('billing.amount')}
-            hint={t('billing.amountHint', { currency: invoice.currency })}
-          >
-            <Input
-              id="pay-amount"
-              inputMode="decimal"
-              value={amount}
-              autoFocus
-              onChange={(event) => {
-                setAmount(event.target.value);
-              }}
-            />
-          </Field>
-        </div>
+        <PaymentSplitFields
+          idPrefix="pay"
+          rows={rows}
+          onChange={setRows}
+          currency={invoice.currency}
+          totalMinor={invoice.balanceMinor}
+          amountHint={t('billing.amountHint', { currency: invoice.currency })}
+        />
         <FormMessage error={action.error} />
         <FormActions>
           <Button type="button" variant="outline" onClick={onClose}>

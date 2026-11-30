@@ -4,7 +4,6 @@ import {
   addDays,
   calendarMonthTerm,
   daysLeftInMonth,
-  type DeskPaymentMethod,
   firstOfNextMonth,
   localDate,
   MONTH_END_WARNING_DAYS,
@@ -27,13 +26,14 @@ import { Select } from '@/components/ui/select';
 import { api } from '@/lib/api';
 import { useApiAction, useApiGet } from '@/lib/use-api';
 
+import { compareMinor, openReceipt } from '../../billing/billing-ui';
 import {
-  compareMinor,
-  fromTyped,
-  openReceipt,
-  PaymentMethodSelect,
-  toTyped,
-} from '../../billing/billing-ui';
+  paymentFields,
+  type PaymentRow,
+  PaymentSplitFields,
+  singleRow,
+  splitSum,
+} from '../../billing/payment-split';
 import { useCalendarDate, useMoney, usePlanSummary } from '../../plans/plan-ui';
 import type { MemberScope } from '../member-scope';
 import { useMemberLocations } from '../member-ui';
@@ -73,9 +73,8 @@ export function SellDialog({
       : (scope.locationIds[0] ?? homeLocationId),
   );
   const [startsOn, setStartsOn] = useState('');
-  const [method, setMethod] = useState<DeskPaymentMethod>('cash');
-  /** null: the full price. */
-  const [amount, setAmount] = useState<string | null>(null);
+  /** null: the full price in cash. */
+  const [rows, setRows] = useState<PaymentRow[] | null>(null);
   const [dueOn, setDueOn] = useState('');
   const [sale, setSale] = useState<SaleDto | null>(null);
   const [smsSent, setSmsSent] = useState(false);
@@ -104,8 +103,8 @@ export function SellDialog({
   const daysLeftThisMonth = start ? daysLeftInMonth(start) : 0;
   const monthEnding = monthly !== null && daysLeftThisMonth <= MONTH_END_WARNING_DAYS;
   const free = plan?.priceMinor === '0';
-  const typed = plan ? (amount ?? toTyped(priceMinor, plan.currency)) : '';
-  const amountMinor = plan ? fromTyped(typed, plan.currency) : null;
+  const paymentRows = plan ? (rows ?? singleRow(priceMinor, plan.currency)) : [];
+  const amountMinor = plan ? splitSum(paymentRows, plan.currency) : null;
   const leavesDebt =
     plan !== null && amountMinor !== null && compareMinor(amountMinor, priceMinor) < 0;
 
@@ -128,7 +127,7 @@ export function SellDialog({
             locationId,
             ...(startsOn ? { startsOn } : {}),
             ...(!free && canTakePayment && amountMinor !== null
-              ? { payment: { method, amountMinor } }
+              ? paymentFields(paymentRows, plan.currency)
               : {}),
             ...(leavesDebt && dueOn ? { dueOn } : {}),
           },
@@ -226,7 +225,7 @@ export function SellDialog({
                 onChange={(event) => {
                   setLocationId(event.target.value);
                   setPlanId('');
-                  setAmount(null);
+                  setRows(null);
                 }}
               >
                 {locations.data.map((item) => (
@@ -248,7 +247,7 @@ export function SellDialog({
                   autoFocus
                   onChange={(event) => {
                     setPlanId(event.target.value);
-                    setAmount(null);
+                    setRows(null);
                   }}
                 >
                   {available.map((item) => (
@@ -273,7 +272,7 @@ export function SellDialog({
                   max={today ? addDays(today, 90) : undefined}
                   onChange={(event) => {
                     setStartsOn(event.target.value);
-                    setAmount(null);
+                    setRows(null);
                   }}
                 />
               </Field>
@@ -307,7 +306,7 @@ export function SellDialog({
                       size="sm"
                       onClick={() => {
                         setStartsOn(firstOfNextMonth(start));
-                        setAmount(null);
+                        setRows(null);
                       }}
                     >
                       {t('memberships.sell.startNextMonth', {
@@ -320,25 +319,14 @@ export function SellDialog({
               {plan && !free && canTakePayment && (
                 <fieldset className="flex flex-col gap-3 rounded-lg border bg-card p-3 shadow-card">
                   <legend className="px-1 text-sm font-medium">{t('billing.sale.payment')}</legend>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <Field id="sell-method" label={t('billing.method')}>
-                      <PaymentMethodSelect id="sell-method" value={method} onChange={setMethod} />
-                    </Field>
-                    <Field
-                      id="sell-amount"
-                      label={t('billing.amount')}
-                      hint={t('billing.amountHint', { currency: plan.currency })}
-                    >
-                      <Input
-                        id="sell-amount"
-                        inputMode="decimal"
-                        value={typed}
-                        onChange={(event) => {
-                          setAmount(event.target.value);
-                        }}
-                      />
-                    </Field>
-                  </div>
+                  <PaymentSplitFields
+                    idPrefix="sell"
+                    rows={paymentRows}
+                    onChange={setRows}
+                    currency={plan.currency}
+                    totalMinor={priceMinor}
+                    amountHint={t('billing.amountHint', { currency: plan.currency })}
+                  />
                   {leavesDebt && (
                     <>
                       <p className="text-sm text-warn-ink">

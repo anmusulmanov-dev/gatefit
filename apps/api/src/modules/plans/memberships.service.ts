@@ -272,6 +272,7 @@ export class MembershipsService implements MembershipFacts {
         locationId,
         dueOn: input.dueOn,
         payment: input.payment,
+        payments: input.payments,
         items: [
           {
             kind: 'membership',
@@ -549,6 +550,7 @@ export class MembershipsService implements MembershipFacts {
         memberId: row.memberId,
         locationId: row.locationId,
         payment: input.payment,
+        payments: input.payments,
         items: [
           {
             kind: 'freeze_fee',

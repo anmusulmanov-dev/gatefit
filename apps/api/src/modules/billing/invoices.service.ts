@@ -109,8 +109,30 @@ export interface ChargeInput {
   items: ChargeItem[];
   /** Last day to pay; omitted: owed at once. */
   dueOn?: string;
+  /** Money taken now: one method, or several (`payments`), not both. */
   payment?: PaymentInput;
+  payments?: PaymentInput[];
 }
+
+/**
+ * The parts of the money taken now, without parts of "0". A request may give one
+ * `payment` or a split `payments`, not both.
+ */
+export function paymentParts(input: {
+  payment?: PaymentInput;
+  payments?: PaymentInput[];
+}): PaymentInput[] {
+  if (input.payment && input.payments) {
+    throw unprocessable(ErrorCode.VALIDATION_FAILED, 'Give either payment or payments', {
+      issues: [{ path: 'payments', message: 'Give either payment or payments' }],
+    });
+  }
+  const parts = input.payments ?? (input.payment ? [input.payment] : []);
+  return parts.filter((part) => part.amountMinor !== '0');
+}
+
+const sumOf = (parts: readonly PaymentInput[]) =>
+  parts.reduce((sum, part) => sum + BigInt(part.amountMinor), 0n);
 
 /**
  * Invoices and the money taken against them (docs/TZ.md F-4.1, F-4.3). Payments are only
@@ -191,6 +213,7 @@ export class InvoicesService implements DebtFacts {
     caller: StaffCaller,
     input: ChargeInput,
   ): Promise<{ invoice: InvoiceRow; payment: Payment | null; itemIds: string[] }> {
+    const parts = paymentParts(input);
     const member = input.memberId
       ? await this.members.findEditable(tx, caller, input.memberId)
       : null;
@@ -211,7 +234,7 @@ export class InvoicesService implements DebtFacts {
       (sum, item) => sum + item.unitMinor * BigInt(item.quantity),
       0n,
     );
-    if (!member && (input.payment === undefined || BigInt(input.payment.amountMinor) !== total)) {
+    if (!member && sumOf(parts) !== total) {
       throw unprocessable(
         ErrorCode.WALK_IN_FULL_PAYMENT,
         'Someone who is not a member pays the whole amount at once',
@@ -270,8 +293,8 @@ export class InvoicesService implements DebtFacts {
     });
 
     let payment: Payment | null = null;
-    if (input.payment && input.payment.amountMinor !== '0') {
-      payment = await this.takePayment(tx, caller, invoice.id, input.payment);
+    if (parts.length > 0) {
+      payment = (await this.takePayments(tx, caller, invoice.id, parts)).at(-1) ?? null;
     } else if (member) {
       await this.members.refreshStatus(tx, member.id);
     }
@@ -286,7 +309,13 @@ export class InvoicesService implements DebtFacts {
     input: InvoicePayInput,
   ): Promise<InvoiceDto> {
     await this.findVisible(tx, caller, id);
-    await this.takePayment(tx, caller, id, input);
+    const parts = 'payments' in input ? paymentParts(input) : [input];
+    if (parts.length === 0) {
+      throw unprocessable(ErrorCode.VALIDATION_FAILED, 'Nothing to pay', {
+        issues: [{ path: 'payments', message: 'Nothing to pay' }],
+      });
+    }
+    await this.takePayments(tx, caller, id, parts);
     return toInvoiceDto(await this.reload(tx, id), this.clock.now());
   }
 
@@ -393,6 +422,31 @@ export class InvoicesService implements DebtFacts {
   }
 
   /**
+   * Takes one payment split over methods: all its parts or none. Together they may not
+   * exceed what is owed. The parts share one moment, which ties them on the receipt.
+   */
+  async takePayments(
+    tx: TenantTransaction,
+    caller: StaffCaller,
+    invoiceId: string,
+    parts: readonly PaymentInput[],
+  ): Promise<Payment[]> {
+    const invoice = await this.lock(tx, invoiceId);
+    const balance = balanceOf(invoice);
+    if (invoice.status !== 'void' && balance > 0n && sumOf(parts) > balance) {
+      throw unprocessable(ErrorCode.AMOUNT_EXCEEDS_BALANCE, 'The amount is more than is owed', {
+        balanceMinor: balance.toString(),
+      });
+    }
+    const at = this.clock.now();
+    const payments: Payment[] = [];
+    for (const part of parts) {
+      payments.push(await this.takePayment(tx, caller, invoiceId, part, at));
+    }
+    return payments;
+  }
+
+  /**
    * Takes a payment against an invoice: checks the balance, links the open cash shift
    * (required for cash), updates the paid amount and the member's status.
    */
@@ -401,6 +455,7 @@ export class InvoicesService implements DebtFacts {
     caller: StaffCaller,
     invoiceId: string,
     input: PaymentInput,
+    at: Date = this.clock.now(),
   ): Promise<Payment> {
     const invoice = await this.lock(tx, invoiceId);
     if (invoice.status === 'void') {
@@ -433,6 +488,7 @@ export class InvoicesService implements DebtFacts {
         amountMinor: amount,
         currency: invoice.currency,
         receivedBy: caller.actor.userId,
+        createdAt: at,
       },
     });
     const paid = invoice.paidMinor + amount;

@@ -835,7 +835,7 @@
     "methods": {
       "cash": "Naqd",
       "card_terminal": "Karta terminali",
-      "transfer": "O'tkazma",
+      "transfer": "Kartaga o'tkazma",
       "online": "Onlayn"
     },
     "amount": "Summa",
@@ -877,7 +877,8 @@
       "total": "Jami",
       "paid": "To'landi ({method})",
       "balance": "Qoldiq",
-      "thanks": "Rahmat!"
+      "thanks": "Rahmat!",
+      "paidTotal": "Jami to'landi"
     },
     "member": {
       "title": "Hisoblar va to'lovlar",
@@ -931,6 +932,12 @@
       "noHistory": "Yopilgan smenalar hali yo'q.",
       "expectedShort": "kutilgan {amount}",
       "countedShort": "sanalgan {amount}"
+    },
+    "split": {
+      "add": "Boshqa usul bilan qo'shish",
+      "remove": "Olib tashlash",
+      "methodN": "{n}-usul",
+      "amountN": "{n}-summa"
     }
   },
   "access": {

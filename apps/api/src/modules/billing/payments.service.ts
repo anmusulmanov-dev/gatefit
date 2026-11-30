@@ -248,6 +248,12 @@ export class PaymentsService {
 
   async receipt(tx: TenantTransaction, caller: StaffCaller, id: string): Promise<ReceiptDto> {
     const payment = await this.findVisible(tx, caller, id);
+    // The parts of one split payment share their moment (InvoicesService.takePayments).
+    const together = await tx.payment.findMany({
+      where: { invoiceId: payment.invoiceId, createdAt: payment.createdAt },
+      orderBy: { id: 'asc' },
+      select: { method: true, amountMinor: true },
+    });
     const [invoice, organization, location] = await Promise.all([
       this.invoices.findVisible(tx, caller, payment.invoiceId),
       this.organizations.get(tx, caller.organizationId),
@@ -264,6 +270,11 @@ export class PaymentsService {
       paidAt: payment.createdAt.toISOString(),
       method: payment.method,
       amountMinor: payment.amountMinor.toString(),
+      payments: together.map((part) => ({
+        method: part.method,
+        amountMinor: part.amountMinor.toString(),
+      })),
+      paidNowMinor: together.reduce((sum, part) => sum + part.amountMinor, 0n).toString(),
       currency: payment.currency,
       member: payment.member && {
         firstName: payment.member.firstName,
@@ -297,7 +308,7 @@ export class PaymentsService {
       memberId: payment.memberId,
       to: receipt.member.phone,
       values: (locale) => ({
-        amount: formatMinor(receipt.amountMinor, receipt.currency, locale),
+        amount: formatMinor(receipt.paidNowMinor, receipt.currency, locale),
         number: receipt.invoiceNumber,
         balance: formatMinor(receipt.balanceMinor, receipt.currency, locale),
       }),

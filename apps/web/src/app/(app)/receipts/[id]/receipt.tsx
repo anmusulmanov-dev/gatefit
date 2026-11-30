@@ -2,6 +2,7 @@
 
 import type { ReceiptDto } from '@gatefit/shared';
 import { useFormatter, useTranslations } from 'next-intl';
+import { Fragment } from 'react';
 
 import { LoadFailed, Loading } from '@/components/page-states';
 import { Button } from '@/components/ui/button';
@@ -76,8 +77,20 @@ export function Receipt({ id }: { id: string }) {
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
           <dt>{t('total')}</dt>
           <dd className="text-right">{money(data.invoiceTotalMinor, data.currency)}</dd>
-          <dt className="font-semibold">{t('paid', { method: methodName(data.method) })}</dt>
-          <dd className="text-right font-semibold">{money(data.amountMinor, data.currency)}</dd>
+          {data.payments.map((part) => (
+            <Fragment key={part.method}>
+              <dt className="font-semibold">{t('paid', { method: methodName(part.method) })}</dt>
+              <dd className="text-right font-semibold">{money(part.amountMinor, data.currency)}</dd>
+            </Fragment>
+          ))}
+          {data.payments.length > 1 && (
+            <>
+              <dt className="font-semibold">{t('paidTotal')}</dt>
+              <dd className="text-right font-semibold">
+                {money(data.paidNowMinor, data.currency)}
+              </dd>
+            </>
+          )}
           {data.balanceMinor !== '0' && (
             <>
               <dt>{t('balance')}</dt>

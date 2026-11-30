@@ -835,7 +835,7 @@
     "methods": {
       "cash": "Наличные",
       "card_terminal": "Терминал",
-      "transfer": "Перевод",
+      "transfer": "Перевод на карту",
       "online": "Онлайн"
     },
     "amount": "Сумма",
@@ -877,7 +877,8 @@
       "total": "Итого",
       "paid": "Оплачено ({method})",
       "balance": "Остаток",
-      "thanks": "Спасибо!"
+      "thanks": "Спасибо!",
+      "paidTotal": "Всего оплачено"
     },
     "member": {
       "title": "Счета и оплаты",
@@ -931,6 +932,12 @@
       "noHistory": "Закрытых смен пока нет.",
       "expectedShort": "ожидалось {amount}",
       "countedShort": "пересчитано {amount}"
+    },
+    "split": {
+      "add": "Добавить другой способ",
+      "remove": "Убрать",
+      "methodN": "Способ {n}",
+      "amountN": "Сумма {n}"
     }
   },
   "access": {

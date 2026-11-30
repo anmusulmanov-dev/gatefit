@@ -835,7 +835,7 @@
     "methods": {
       "cash": "Cash",
       "card_terminal": "Card terminal",
-      "transfer": "Bank transfer",
+      "transfer": "Card transfer",
       "online": "Online"
     },
     "amount": "Amount",
@@ -877,7 +877,8 @@
       "total": "Total",
       "paid": "Paid ({method})",
       "balance": "Still owed",
-      "thanks": "Thank you!"
+      "thanks": "Thank you!",
+      "paidTotal": "Paid in total"
     },
     "member": {
       "title": "Invoices and payments",
@@ -931,6 +932,12 @@
       "noHistory": "No closed shifts yet.",
       "expectedShort": "expected {amount}",
       "countedShort": "counted {amount}"
+    },
+    "split": {
+      "add": "Add another method",
+      "remove": "Remove",
+      "methodN": "Method {n}",
+      "amountN": "Amount {n}"
     }
   },
   "access": {

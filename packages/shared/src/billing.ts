@@ -42,9 +42,24 @@ export const paymentInputSchema = z.object({
 });
 export type PaymentInput = z.infer<typeof paymentInputSchema>;
 
+/**
+ * One payment split over several methods: part in cash, part on the card terminal, part
+ * by transfer (docs/TZ.md F-4.1.1). Each method at most once; parts of "0" are skipped.
+ */
+export const paymentPartsSchema = z
+  .array(paymentInputSchema)
+  .min(1)
+  .max(DESK_PAYMENT_METHODS.length)
+  .refine(
+    (parts) => new Set(parts.map((part) => part.method)).size === parts.length,
+    'Each method at most once',
+  );
+
 /** What a sale or a freeze with a fee charges besides the item itself. */
 export const chargeOptionsSchema = z.object({
   payment: paymentInputSchema.optional(),
+  /** Instead of `payment`: the money taken now, split over methods. */
+  payments: paymentPartsSchema.optional(),
   /** Last day to pay what is left, in the location's time zone. Omitted: owed at once. */
   dueOn: z.iso.date().optional(),
 });
@@ -66,11 +81,15 @@ export const invoiceCreateSchema = z.object({
 });
 export type InvoiceCreateInput = z.infer<typeof invoiceCreateSchema>;
 
-export const invoicePaySchema = z.object({
-  method: z.enum(DESK_PAYMENT_METHODS),
-  amountMinor: positiveMinor,
-  externalId: z.string().trim().max(100).optional(),
-});
+/** One method, or several at once (`payments`). */
+export const invoicePaySchema = z.union([
+  z.object({
+    method: z.enum(DESK_PAYMENT_METHODS),
+    amountMinor: positiveMinor,
+    externalId: z.string().trim().max(100).optional(),
+  }),
+  z.object({ payments: paymentPartsSchema }),
+]);
 export type InvoicePayInput = z.infer<typeof invoicePaySchema>;
 
 export const invoiceVoidSchema = z.object({ reason: reasonSchema });
@@ -215,6 +234,10 @@ export interface ReceiptDto {
   paidAt: string;
   method: PaymentMethod;
   amountMinor: string;
+  /** Every part of the payment taken together with this one, this one included. */
+  payments: { method: PaymentMethod; amountMinor: string }[];
+  /** All the parts together: what was handed over. */
+  paidNowMinor: string;
   currency: string;
   member: { firstName: string; lastName: string; phone: string } | null;
   items: { kind: InvoiceItemKind; description: string; quantity: number; totalMinor: string }[];

@@ -39,6 +39,25 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 | gatefit.uz internetda (tunnel)    | Tayyor (2026-11-28)                         |
 | Qabulxona kodi (F-9.1.1)          | Tayyor (2026-11-28)                         |
 | Kalendar oyi tarifi, oy xulosasi  | Tayyor (2026-11-29)                         |
+| Bir necha usulda to'lov (F-4.1.1) | Tayyor (2026-11-30)                         |
+
+## 2026-11-30 — Bir necha usulda to'lov (F-4.1.1)
+
+### Qilindi
+
+- API: `payments` (naqd, terminal, o'tkazma; har biri bir marta) abonement sotishda, muzlatishda, do'konda va `POST /invoices/{id}/payments` da. Eski `payment` ham ishlaydi, ikkalasi birga berilmaydi.
+- Qismlar bitta tranzaksiyada, bir vaqt belgisi bilan yoziladi; jami qarzdan oshsa hech biri yozilmaydi.
+- Chek (`ReceiptDto.payments`, `paidNowMinor`) va chek SMS'i birga to'langan barcha qismlarni ko'rsatadi.
+- Veb: `PaymentSplitFields` (`billing/payment-split.tsx`) abonement sotish, hisobni to'lash va do'kon oynalarida: "Boshqa usul bilan qo'shish" qolgan summani o'zi qo'yadi.
+- "O'tkazma" nomi "Kartaga o'tkazma" bo'ldi.
+
+### Tekshirildi
+
+- `split-payments.int-spec.ts` (4 ta), lint, typecheck, to'liq test, e2e.
+
+### Qoldi
+
+- Reja bo'yicha keyingi PR'lar: "Hozir zalda" va chiqishda ochiq hisob; davomat jadvali (guruhlar: ertalabki, Du-Chor-Ju, Se-Pay-Shan).
 
 ## 2026-11-29 — Kalendar oyi bo'yicha tariflar (F-2.1.1) va oy xulosasi (F-8.1.1)
 
