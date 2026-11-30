@@ -33,6 +33,11 @@ export interface OfflineAccess {
   wentOffline: () => void;
 }
 
+/** The browser knows it has no connection (`navigator.onLine` is false). */
+function browserOffline(): boolean {
+  return typeof navigator !== 'undefined' && !navigator.onLine;
+}
+
 /**
  * Keeps a reception screen able to let members in when the internet drops (docs/TZ.md
  * acceptance criterion 11): a fresh copy of the members and the public key in IndexedDB,
@@ -56,7 +61,8 @@ export function useOfflineAccess(locationId: string | null): OfflineAccess {
     if (result.ok) {
       await offlineStore.saveSnapshot(result.data);
       setSnapshot(result.data);
-      setOffline(false);
+      // An answer that lands after the connection dropped must not undo offline mode.
+      setOffline(browserOffline());
     } else if (isUnreachable(result)) {
       setOffline(true);
     }
@@ -88,7 +94,7 @@ export function useOfflineAccess(locationId: string | null): OfflineAccess {
           });
           if (result.ok) {
             await offlineStore.remove(batch.map((item) => item.entry.id));
-            setOffline(false);
+            setOffline(browserOffline());
           } else {
             if (isUnreachable(result)) {
               setOffline(true);
