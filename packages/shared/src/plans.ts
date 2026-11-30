@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { type InvoiceDto, paymentInputSchema, type PaymentDto } from './billing';
+import {
+  type InvoiceDto,
+  paymentInputSchema,
+  type PaymentDto,
+  paymentPartsSchema,
+} from './billing';
 import { DURATION_UNITS, type DurationUnit } from './dates';
 import { pageQuerySchema } from './pagination';
 import { minorAmountSchema } from './platform';
@@ -222,6 +227,8 @@ export const membershipSellSchema = z.object({
   startsOn: calendarDateSchema.optional(),
   /** Money taken now; without it, or with "0", the whole price is owed. */
   payment: paymentInputSchema.optional(),
+  /** Instead of `payment`: the money taken now, split over methods. */
+  payments: paymentPartsSchema.optional(),
   /** Last day to pay what is left; omitted: owed at once. */
   dueOn: calendarDateSchema.optional(),
 });
@@ -235,6 +242,7 @@ export const membershipFreezeSchema = z.object({
   source: z.enum(FREEZE_SOURCES).default('staff'),
   /** Pays the plan's freeze fee now, if it has one; otherwise the fee is owed. */
   payment: paymentInputSchema.optional(),
+  payments: paymentPartsSchema.optional(),
 });
 export type MembershipFreezeInput = z.infer<typeof membershipFreezeSchema>;
 

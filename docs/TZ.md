@@ -68,6 +68,7 @@ Uch daraja: platforma, tashkilot, filial. Huquqlar ruxsatlar (permissions) to'pl
 
 ### 3.4. To'lovlar va moliya
 - F-4.1 (M) To'lov: naqd, karta terminali, o'tkazma; qisman to'lov va qarz.
+- F-4.1.1 (M) Bitta to'lovni bir necha usulda qabul qilish: naqd, karta terminali va kartaga o'tkazma, har biri bittadan, o'z summasi bilan (abonement sotish, do'kon, hisobni to'lash). Qismlar birga yoziladi yoki birortasi ham yozilmaydi; jami qarzdan oshmaydi. Chekda har bir usul va jami ko'rinadi; kassa smenasi faqat naqd qismini hisoblaydi. Joriy etildi (2026-11-30).
 - F-4.2 (M) Chek yoki kvitansiya (chop etish, SMS yoki Telegram).
 - F-4.3 (M) Qaytarish va bekor qilish, sababi va mas'uli bilan.
 - F-4.4 (M) Kassa smenasi: ochish, yopish, naqd qoldiq.

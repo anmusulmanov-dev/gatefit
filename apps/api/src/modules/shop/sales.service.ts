@@ -48,6 +48,7 @@ export class SalesService {
       locationId: input.locationId,
       dueOn: input.dueOn,
       payment: input.payment,
+      payments: input.payments,
       items: lines.map((line) => ({
         kind: 'product',
         description: `${line.product.name} (${line.unit.name})`,
