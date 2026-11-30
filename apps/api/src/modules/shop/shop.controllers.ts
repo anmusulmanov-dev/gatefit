@@ -26,6 +26,12 @@ import {
   stockReceiptSchema,
   type StockWriteOffInput,
   stockWriteOffSchema,
+  type ShopTabDto,
+  type ShopTabQuery,
+  shopTabQuerySchema,
+  type ShopTabSettledDto,
+  type ShopTabSettleInput,
+  shopTabSettleSchema,
 } from '@gatefit/shared';
 import {
   Body,
@@ -50,6 +56,7 @@ import { ProductsService } from './products.service';
 import { SalesService } from './sales.service';
 import { ShopReportsService } from './shop-reports.service';
 import { StockService } from './stock.service';
+import { TabsService } from './tabs.service';
 
 @ApiTags('shop')
 @Controller('shop/products')
@@ -226,5 +233,40 @@ export class ShopReportsController {
     @Req() req: AppRequest,
   ): Promise<ShopReportDto> {
     return this.reports.summary(this.tenantDb.tx, staffCaller(req), query);
+  }
+}
+
+/** A member's open tab: goods taken during a visit, paid on the way out (F-4.8.1). */
+@ApiTags('shop')
+@Controller('shop/tabs')
+@RequireModule('shop')
+export class TabsController {
+  constructor(
+    private readonly tabs: TabsService,
+    private readonly tenantDb: TenantDb,
+  ) {}
+
+  @Get(':memberId')
+  @RequirePermission('shop.sell')
+  @ApiOperation({ summary: "A member's unpaid goods at a location" })
+  get(
+    @Param('memberId', ParseUUIDPipe) memberId: string,
+    @Query(new ZodPipe(shopTabQuerySchema)) query: ShopTabQuery,
+    @Req() req: AppRequest,
+  ): Promise<ShopTabDto> {
+    return this.tabs.get(this.tenantDb.tx, staffCaller(req), memberId, query.locationId);
+  }
+
+  @Post(':memberId/settle')
+  @Idempotent()
+  @RequirePermission('payments.accept')
+  @ApiOperation({ summary: 'Pay the tab, split over methods if need be' })
+  @ApiBody(zodBody(shopTabSettleSchema))
+  settle(
+    @Param('memberId', ParseUUIDPipe) memberId: string,
+    @Body(new ZodPipe(shopTabSettleSchema)) body: ShopTabSettleInput,
+    @Req() req: AppRequest,
+  ): Promise<ShopTabSettledDto> {
+    return this.tabs.settle(this.tenantDb.tx, staffCaller(req), memberId, body);
   }
 }

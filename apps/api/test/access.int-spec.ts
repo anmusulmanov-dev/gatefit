@@ -19,6 +19,7 @@ import {
   type PlanDto,
   type QrTokenDto,
   type SaleDto,
+  startOfLocalDay,
 } from '@gatefit/shared';
 import request from 'supertest';
 import { TenantDb } from '../src/common/tenancy/tenant-db.service';
@@ -446,7 +447,7 @@ describe('Entry control (integration)', () => {
       await trainer.get(`/check-ins?locationId=${one.id}`).expect(200);
     });
 
-    it('counts who is inside: in, out, and gone after three hours', async () => {
+    it('counts who is inside: in, out, and nobody once the day is over', async () => {
       const location = await admin.location.create({
         data: { organizationId: orgA.id, name: `Count ${randomUUID().slice(0, 6)}`, timezone: TZ },
       });
@@ -462,7 +463,9 @@ describe('Entry control (integration)', () => {
         .post('/access/exit', { memberId: a.member.id, locationId: location.id })
         .expect(200);
       expect(await occupancy()).toBe(1);
-      t.clock.advance(3 * 60 * 60 + 60);
+      // The count starts again at midnight in the location's time zone.
+      const today = localDate(t.clock.now(), TZ);
+      t.clock.set(new Date(startOfLocalDay(addDays(today, 1), TZ).getTime() + 60_000));
       await resign();
       expect(await occupancy()).toBe(0);
     });

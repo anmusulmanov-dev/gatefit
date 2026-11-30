@@ -40,6 +40,24 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 | Qabulxona kodi (F-9.1.1)          | Tayyor (2026-11-28)                         |
 | Kalendar oyi tarifi, oy xulosasi  | Tayyor (2026-11-29)                         |
 | Bir necha usulda to'lov (F-4.1.1) | Tayyor (2026-11-30)                         |
+| Hozir zalda, ochiq hisob          | Tayyor (2026-11-30)                         |
+
+## 2026-11-30 — "Hozir zalda" (F-3.3.1) va ochiq hisob (F-4.8.1)
+
+### Qilindi
+
+- `GET /locations/{id}/in-gym` (`access.read`): bugun kirgan va chiqmagan a'zolar, ochiq hisob summasi bilan. Zaldagilar soni (occupancy) ham endi yarim tundan beri hisoblanadi (oldin 3 soat).
+- `GET /shop/tabs/{memberId}?locationId` (`shop.sell`) va `POST /shop/tabs/{memberId}/settle` (`payments.accept`, `payments` bilan): to'lov eng eski to'lanmagan sotuvdan boshlab taqsimlanadi, qismlar bir vaqt belgisida.
+- Chek bir a'zoning bir vaqtda to'langan barcha hisoblarini birlashtiradi (raqamlar, mahsulotlar, usullar bo'yicha jami).
+- Veb: "Hozir zalda" paneli bosh sahifada va qabulxonada (30 soniyada va har kirish/chiqishda yangilanadi), "Narsa yozish" va "Chiqish" tugmalari; chiqish oynasi: narsalar ro'yxati, bir necha usulda to'lash yoki qarzga qoldirish. Do'kon oynasida "Hisobiga yozish".
+
+### Tekshirildi
+
+- `in-gym-tab.int-spec.ts` (4 ta), lint, typecheck, to'liq test, e2e.
+
+### Qoldi
+
+- Davomat jadvali (guruhlar: ertalabki, Du-Chor-Ju, Se-Pay-Shan; 12 kunlik kunlari faqat belgi).
 
 ## 2026-11-30 — Bir necha usulda to'lov (F-4.1.1)
 

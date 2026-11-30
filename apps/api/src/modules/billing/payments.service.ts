@@ -5,6 +5,7 @@ import {
   type Page,
   type PageQuery,
   type PaymentDto,
+  type PaymentMethod,
   type PaymentListQuery,
   type ReceiptDto,
   type RefundCreateInput,
@@ -248,12 +249,30 @@ export class PaymentsService {
 
   async receipt(tx: TenantTransaction, caller: StaffCaller, id: string): Promise<ReceiptDto> {
     const payment = await this.findVisible(tx, caller, id);
-    // The parts of one split payment share their moment (InvoicesService.takePayments).
-    const together = await tx.payment.findMany({
-      where: { invoiceId: payment.invoiceId, createdAt: payment.createdAt },
+    // The parts of one payment share their moment (InvoicesService.takePayments, settle);
+    // a member's settled tab spans several invoices.
+    const rows = await tx.payment.findMany({
+      where: payment.memberId
+        ? {
+            memberId: payment.memberId,
+            locationId: payment.locationId,
+            createdAt: payment.createdAt,
+          }
+        : { invoiceId: payment.invoiceId, createdAt: payment.createdAt },
       orderBy: { id: 'asc' },
-      select: { method: true, amountMinor: true },
+      select: { method: true, amountMinor: true, invoiceId: true },
     });
+    const byMethod = new Map<PaymentMethod, bigint>();
+    for (const row of rows) {
+      byMethod.set(row.method, (byMethod.get(row.method) ?? 0n) + row.amountMinor);
+    }
+    const together = [...byMethod].map(([method, amountMinor]) => ({ method, amountMinor }));
+    const invoiceIds = [...new Set(rows.map((row) => row.invoiceId))].filter(
+      (id) => id !== payment.invoiceId,
+    );
+    const others = await Promise.all(
+      invoiceIds.map((id) => this.invoices.findVisible(tx, caller, id)),
+    );
     const [invoice, organization, location] = await Promise.all([
       this.invoices.findVisible(tx, caller, payment.invoiceId),
       this.organizations.get(tx, caller.organizationId),
@@ -265,7 +284,7 @@ export class PaymentsService {
     return {
       organization: { name: organization.name },
       location,
-      invoiceNumber: invoice.number,
+      invoiceNumber: [invoice, ...others].map((row) => row.number).join(', '),
       paymentId: payment.id,
       paidAt: payment.createdAt.toISOString(),
       method: payment.method,
@@ -281,14 +300,18 @@ export class PaymentsService {
         lastName: payment.member.lastName,
         phone: payment.member.phone,
       },
-      items: invoice.items.map((item) => ({
-        kind: item.kind,
-        description: item.description,
-        quantity: item.quantity,
-        totalMinor: item.totalMinor.toString(),
-      })),
-      invoiceTotalMinor: invoice.totalMinor.toString(),
-      balanceMinor: balanceOf(invoice).toString(),
+      items: [invoice, ...others].flatMap((row) =>
+        row.items.map((item) => ({
+          kind: item.kind,
+          description: item.description,
+          quantity: item.quantity,
+          totalMinor: item.totalMinor.toString(),
+        })),
+      ),
+      invoiceTotalMinor: [invoice, ...others]
+        .reduce((sum, row) => sum + row.totalMinor, 0n)
+        .toString(),
+      balanceMinor: [invoice, ...others].reduce((sum, row) => sum + balanceOf(row), 0n).toString(),
     };
   }
 

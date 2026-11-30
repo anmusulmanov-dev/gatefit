@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { chargeOptionsSchema, type InvoiceDto, type PaymentDto } from './billing';
+import {
+  chargeOptionsSchema,
+  type InvoiceDto,
+  type PaymentDto,
+  paymentPartsSchema,
+} from './billing';
 import { pageQuerySchema } from './pagination';
 import { minorAmountSchema } from './platform';
 
@@ -310,4 +315,34 @@ export function averageCost(valueMinor: bigint, onHand: number, quantity: number
   }
   const numerator = valueMinor * BigInt(quantity) * 2n + BigInt(onHand);
   return numerator / (BigInt(onHand) * 2n);
+}
+
+// ---------------------------------------------------------------------------
+// Open tab (docs/TZ.md F-4.8.1): goods a member takes during a visit are put on their
+// account and settled on the way out, or left owed.
+// ---------------------------------------------------------------------------
+
+export const shopTabQuerySchema = z.object({ locationId: z.uuid() });
+export type ShopTabQuery = z.infer<typeof shopTabQuerySchema>;
+
+export const shopTabSettleSchema = z.object({
+  locationId: z.uuid(),
+  /** Split over methods as at any payment; together at most what the tab owes. */
+  payments: paymentPartsSchema,
+});
+export type ShopTabSettleInput = z.infer<typeof shopTabSettleSchema>;
+
+/** A member's unpaid shop sales at a location, oldest first. */
+export interface ShopTabDto {
+  memberId: string;
+  locationId: string;
+  currency: string;
+  balanceMinor: string;
+  invoices: InvoiceDto[];
+}
+
+export interface ShopTabSettledDto {
+  tab: ShopTabDto;
+  /** One of the payments just taken, for the receipt; its receipt shows all of them. */
+  payment: PaymentDto | null;
 }

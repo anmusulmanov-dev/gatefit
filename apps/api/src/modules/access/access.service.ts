@@ -14,9 +14,9 @@ import {
   type EntryMembership,
   entryDaysLeft,
   ErrorCode,
+  type InGymDto,
   type LocationDto,
   localDate,
-  OCCUPANCY_HOURS,
   type OccupancyDto,
   OFFLINE_SYNC_MAX_AGE_HOURS,
   type OfflineSnapshotDto,
@@ -36,6 +36,7 @@ import { pageArgs, toPage } from '../../common/pagination/paginate';
 import type { TenantTransaction } from '../../common/prisma/prisma.service';
 import { TenantDb } from '../../common/tenancy/tenant-db.service';
 import type { CheckIn, Prisma } from '../../generated/prisma/client';
+import { InvoicesService } from '../billing/invoices.service';
 import { type EntryProfile, MembersService } from '../members/members.service';
 import { MembershipsService } from '../plans/memberships.service';
 import { OrganizationService } from '../tenancy/organization.service';
@@ -74,6 +75,7 @@ export class AccessService {
     private readonly members: MembersService,
     private readonly memberships: MembershipsService,
     private readonly organizations: OrganizationService,
+    private readonly invoices: InvoicesService,
   ) {}
 
   /** The signed-in member's current code. */
@@ -217,8 +219,45 @@ export class AccessService {
     caller: StaffCaller,
     locationId: string,
   ): Promise<OccupancyDto> {
-    await this.assertLocation(tx, caller, locationId);
-    return this.occupancyOf(tx, locationId, this.clock.now());
+    const location = await this.assertLocation(tx, caller, locationId);
+    return this.occupancyOf(tx, location, this.clock.now());
+  }
+
+  /**
+   * Who is in the building now (docs/TZ.md F-3.3.1): members whose latest allowed movement
+   * here today was coming in, with what they owe for goods taken here (their open tab).
+   * The list starts empty every day at midnight in the location's time zone.
+   */
+  async inGym(tx: TenantTransaction, caller: StaffCaller, locationId: string): Promise<InGymDto> {
+    const location = await this.assertLocation(tx, caller, locationId);
+    const inside = await this.insideNow(tx, location, this.clock.now());
+    const ids = inside.map((row) => row.memberId);
+    const [profiles, tabs, currency] = await Promise.all([
+      this.members.entryProfiles(tx, { ids }, false),
+      this.invoices.shopBalances(tx, location.id, ids),
+      this.organizations.currency(tx, caller.organizationId),
+    ]);
+    return {
+      locationId: location.id,
+      currency,
+      members: inside.flatMap((row) => {
+        const profile = profiles.get(row.memberId);
+        return profile
+          ? [
+              {
+                member: {
+                  id: profile.id,
+                  firstName: profile.firstName,
+                  lastName: profile.lastName,
+                  photoUrl: profile.photoUrl,
+                },
+                enteredAt: row.at.toISOString(),
+                tabMinor: (tabs.get(row.memberId) ?? 0n).toString(),
+              },
+            ]
+          : [];
+      }),
+    };
   }
 
   /** What a reception screen keeps to decide on its own while offline. */
@@ -453,7 +492,7 @@ export class AccessService {
         recordedBy: caller.actor.userId,
       },
     });
-    const occupancy = await this.occupancyOf(tx, location.id, entry.at);
+    const occupancy = await this.occupancyOf(tx, location, entry.at);
     const event = { checkIn: toCheckInDto(row, location, profile), occupancy };
     const organizationId = caller.organizationId;
     this.tenantDb.afterCommit(() => {
@@ -464,21 +503,31 @@ export class AccessService {
 
   private async occupancyOf(
     tx: TenantTransaction,
-    locationId: string,
+    location: LocationDto,
     now: Date,
   ): Promise<OccupancyDto> {
-    const since = new Date(now.getTime() - OCCUPANCY_HOURS * HOUR_MS);
-    // Everyone whose latest allowed movement here in the last hours was coming in.
-    const [row] = await tx.$queryRaw<{ count: bigint }[]>`
-      SELECT count(*) AS count FROM (
-        SELECT DISTINCT ON (member_id) direction
+    const inside = await this.insideNow(tx, location, now);
+    return { locationId: location.id, count: inside.length };
+  }
+
+  /** Members whose latest allowed movement here today was coming in, latest first. */
+  private async insideNow(
+    tx: TenantTransaction,
+    location: LocationDto,
+    now: Date,
+  ): Promise<{ memberId: string; at: Date }[]> {
+    const since = startOfLocalDay(localDate(now, location.timezone), location.timezone);
+    const rows = await tx.$queryRaw<{ member_id: string; at: Date }[]>`
+      SELECT member_id, at FROM (
+        SELECT DISTINCT ON (member_id) member_id, at, direction
         FROM check_ins
-        WHERE location_id = ${locationId}::uuid AND result = 'allowed'
-          AND at > ${since} AND at <= ${now}
+        WHERE location_id = ${location.id}::uuid AND result = 'allowed'
+          AND at >= ${since} AND at <= ${now}
         ORDER BY member_id, at DESC
       ) latest
-      WHERE direction = 'in'`;
-    return { locationId, count: Number(row?.count ?? 0) };
+      WHERE direction = 'in'
+      ORDER BY at DESC`;
+    return rows.map((row) => ({ memberId: row.member_id, at: row.at }));
   }
 
   private result(

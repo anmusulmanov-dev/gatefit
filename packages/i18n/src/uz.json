@@ -1016,7 +1016,23 @@
       "decided": "Oflayn tekshirildi: internet qaytganda yuboriladi.",
       "noSnapshot": "Internet yo'q va bu filial uchun saqlangan a'zolar ro'yxati hali yo'q. Internet qaytganda a'zoni qo'lda kiriting."
     },
-    "sell": "Mahsulot sotish"
+    "sell": "Mahsulot sotish",
+    "inGym": {
+      "title": "Hozir zalda",
+      "empty": "Hozir zalda hech kim yo'q.",
+      "since": "{time} dan beri",
+      "tab": "Hisobida {amount}",
+      "addGoods": "Narsa yozish",
+      "exit": "Chiqish",
+      "exitTitle": "{name}: chiqish",
+      "leftTitle": "{name} chiqdi",
+      "paidAll": "Hisob to'liq to'landi.",
+      "stillOwes": "{amount} qarz qoldi.",
+      "owes": "To'lanadi",
+      "nothingOwed": "Hisobida to'lanmagan narsa yo'q.",
+      "leaveOwing": "Qarzga qoldirib chiqarish",
+      "payAndExit": "{amount} olib chiqarish"
+    }
   },
   "dashboard": {
     "title": "Kun xulosasi",
@@ -1111,7 +1127,8 @@
       "walkInFull": "Begona xaridor to'liq to'laydi.",
       "debt": "{amount} qarz qoladi. Bu qarz zalga kirishni to'smaydi.",
       "onCredit": "Qarzga sotish",
-      "doneTitle": "Sotildi"
+      "doneTitle": "Sotildi",
+      "toTab": "Hisobiga yozish"
     },
     "sales": {
       "empty": "Hali sotuvlar yo'q.",

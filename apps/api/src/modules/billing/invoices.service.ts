@@ -301,6 +301,107 @@ export class InvoicesService implements DebtFacts {
     return { invoice: await this.reload(tx, invoice.id), payment, itemIds };
   }
 
+  /** What each member owes for goods at a location (their open tab), for the in-gym list. */
+  async shopBalances(
+    tx: TenantTransaction,
+    locationId: string,
+    memberIds: readonly string[],
+  ): Promise<Map<string, bigint>> {
+    const balances = new Map<string, bigint>();
+    if (memberIds.length === 0) {
+      return balances;
+    }
+    const rows = await tx.invoice.findMany({
+      where: {
+        locationId,
+        kind: 'shop',
+        memberId: { in: [...memberIds] },
+        status: { in: ['open', 'partially_paid'] },
+        deletedAt: null,
+      },
+      select: {
+        memberId: true,
+        totalMinor: true,
+        creditedMinor: true,
+        paidMinor: true,
+        status: true,
+      },
+    });
+    for (const row of rows) {
+      if (row.memberId) {
+        balances.set(row.memberId, (balances.get(row.memberId) ?? 0n) + balanceOf(row));
+      }
+    }
+    return balances;
+  }
+
+  /** A member's unpaid shop invoices at a location, oldest first: their open tab. */
+  async openShopInvoices(
+    tx: TenantTransaction,
+    memberId: string,
+    locationId: string,
+  ): Promise<InvoiceRow[]> {
+    return tx.invoice.findMany({
+      where: {
+        memberId,
+        locationId,
+        kind: 'shop',
+        status: { in: ['open', 'partially_paid'] },
+        deletedAt: null,
+      },
+      include: invoiceInclude,
+      orderBy: { id: 'asc' },
+    });
+  }
+
+  /**
+   * Pays several invoices with one payment split over methods: each part goes to the
+   * oldest invoice still owing, spilling over to the next. All parts share one moment, so
+   * one receipt shows them all. Together they may not exceed what the invoices owe.
+   */
+  async settle(
+    tx: TenantTransaction,
+    caller: StaffCaller,
+    invoiceIds: readonly string[],
+    parts: readonly PaymentInput[],
+  ): Promise<Payment[]> {
+    const owed: { id: string; left: bigint }[] = [];
+    for (const id of invoiceIds) {
+      const invoice = await this.lock(tx, id);
+      if (invoice.status !== 'void') {
+        owed.push({ id, left: balanceOf(invoice) });
+      }
+    }
+    const total = owed.reduce((sum, item) => sum + item.left, 0n);
+    if (sumOf(parts) > total) {
+      throw unprocessable(ErrorCode.AMOUNT_EXCEEDS_BALANCE, 'The amount is more than is owed', {
+        balanceMinor: total.toString(),
+      });
+    }
+    const at = this.clock.now();
+    const payments: Payment[] = [];
+    for (const part of parts) {
+      let rest = BigInt(part.amountMinor);
+      for (const item of owed) {
+        if (rest === 0n) break;
+        const take = rest < item.left ? rest : item.left;
+        if (take === 0n) continue;
+        payments.push(
+          await this.takePayment(
+            tx,
+            caller,
+            item.id,
+            { ...part, amountMinor: take.toString() },
+            at,
+          ),
+        );
+        item.left -= take;
+        rest -= take;
+      }
+    }
+    return payments;
+  }
+
   /** Records money received against an invoice; partial payments are allowed. */
   async pay(
     tx: TenantTransaction,
