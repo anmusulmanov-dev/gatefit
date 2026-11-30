@@ -48,6 +48,20 @@ docker compose --project-name gatefit --env-file .env -f infra/docker-compose.pr
 Migrations run before the new API starts; a failed migration leaves the old containers
 running. Check `docker compose ... ps` and `logs api`.
 
+## Club catalog
+
+A new club's plans and shop products can be loaded from a JSON file instead of typed in the
+panel: `{ "plans": [...], "products": [...] }`, each entry shaped as the panel's
+`POST /plans` and `POST /shop/products` bodies. Entries are checked with the same schemas,
+audited as the system (`source: "catalog"`), and a plan or product of the same name is
+skipped, so it is safe to run again. Keep clubs' files out of the repository.
+
+```bash
+# Check first: everything is validated and written, then rolled back.
+docker compose --env-file .env -f infra/docker-compose.staging.yml run --rm   -v /srv/catalog:/catalog:ro migrate pnpm load:catalog <slug> /catalog/<slug>.json --dry-run
+# Then for real: the same without --dry-run.
+```
+
 ## Backups
 
 - **Continuous (WAL-G)**: PostgreSQL ships every finished WAL segment to

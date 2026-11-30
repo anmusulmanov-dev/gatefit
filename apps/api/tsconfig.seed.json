@@ -5,5 +5,10 @@
     "incremental": false,
     "sourceMap": false
   },
-  "include": ["prisma/seed.ts", "prisma/seed-demo.ts", "prisma/load-tokens.ts"]
+  "include": [
+    "prisma/seed.ts",
+    "prisma/seed-demo.ts",
+    "prisma/load-tokens.ts",
+    "prisma/load-catalog.ts"
+  ]
 }
