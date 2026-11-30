@@ -44,6 +44,13 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 | Davomat jadvali (F-3.3.2)         | Tayyor (2026-11-30)                         |
 | Haftalik tashrif limiti (F-2.2.1) | Tayyor (2026-11-30)                         |
 
+## 2026-11-30 — Katalog yuklagich (zal tariflari va mahsulotlari)
+
+### Qilindi
+
+- `pnpm --filter api load:catalog <slug> <fayl.json> [--dry-run]` (`apps/api/prisma/load-catalog.ts`): yangi zalning tariflari va mahsulotlarini JSON'dan yuklaydi, panel sxemalari bilan tekshiradi, audit tizim nomidan (`source: "catalog"`), bir xil nomlisini o'tkazib yuboradi. `docs/RUNBOOK.md` "Club catalog".
+- Brothers uchun katalog: 17 tarif va 6 mahsulot (porsiya narxlari Anvardan, banka hajmlari odatiy qadoqlar bo'yicha taxmin); fayl repozitoriyda emas.
+
 ## 2026-11-30 — Haftalik tashrif limiti (F-2.2.1)
 
 ### Qilindi
