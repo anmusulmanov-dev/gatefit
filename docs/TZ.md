@@ -60,6 +60,7 @@ Uch daraja: platforma, tashkilot, filial. Huquqlar ruxsatlar (permissions) to'pl
 - F-3.1 (M) Shaxsiy QR: a'zo telefonida, har 30 soniyada yangilanadi (TOTP uslubida imzolangan token).
 - F-3.2 (M) Qabulxona ekrani: a'zo fotosi, abonement holati, qolgan kun yoki tashrif, ruxsat yoki rad sababi.
 - F-3.3 (M) Kirish va chiqish jurnali, zalda hozir nechta odam bor.
+- F-3.3.1 (M) "Hozir zalda" ro'yxati (bosh sahifa va qabulxona): bugun kirgan va chiqmagan a'zolar, kirgan vaqti va ochiq hisobidagi summa bilan; "Chiqish" va "Narsa yozish" tugmalari. Ro'yxat va zaldagilar soni filial vaqti bo'yicha yarim tunda nolga tushadi (avval: oxirgi 3 soat). Joriy etildi (2026-11-30).
 - F-3.4 (M) Qo'lda kiritish (telefon yoki ism) va sababi.
 - F-3.5 (1) Turniket, eshik qulfi, RFID bilaguzuk va karta (mahalliy agent orqali).
 - F-3.6 (1) Oflayn rejim: agent oxirgi ruxsatlar ro'yxati bilan ishlaydi va keyin sinxronlaydi.
@@ -76,6 +77,7 @@ Uch daraja: platforma, tashkilot, filial. Huquqlar ruxsatlar (permissions) to'pl
 - F-4.6 (1) Muvaffaqiyatsiz to'lovni qayta urinish va eslatma.
 - F-4.7 (1) Hisob-fakturalar, soliq stavkalari mamlakat bo'yicha.
 - F-4.8 (1) Do'kon: mahsulotlar, sotuv va kirim birliklari (dona, gramm, ml; porsiya, qadoq), filial bo'yicha qoldiq, kirim tannarx bilan, sotuv a'zoga yoki begona xaridorga, qaytarish, hisobdan chiqarish, inventarizatsiya, o'rtacha tannarx va foyda hisoboti, qabulxonadan tezkor sotuv. Mahsulot qarzi a'zoni qarzdor qilmaydi (zalga kirishni to'smaydi); begona xaridor to'liq to'laydi. Qoldiqdan ko'p sotib bo'lmaydi. Joriy etildi (2026-11-27, `docs/ADR/0013-shop.md`).
+- F-4.8.1 (M) Ochiq hisob: a'zo zalda olgan narsalar to'lovsiz uning hisobiga yoziladi ("Hisobiga yozish"). Chiqishda olingan narsalar va jami ko'rsatiladi: bir necha usulda to'lash (eng eski sotuvdan boshlab taqsimlanadi, bitta chek) yoki qarzga qoldirib chiqarish. Joriy etildi (2026-11-30).
 - F-4.9 (2) Buxgalteriya tizimlariga eksport.
 
 ### 3.5. Jadval va guruh mashg'ulotlari

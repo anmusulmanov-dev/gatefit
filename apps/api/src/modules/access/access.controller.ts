@@ -15,6 +15,7 @@ import {
   checkInListQuerySchema,
   type LocationQuery,
   locationQuerySchema,
+  type InGymDto,
   type OccupancyDto,
   type OfflineSnapshotDto,
   type Page,
@@ -119,6 +120,13 @@ export class AccessController {
   @ApiOperation({ summary: 'How many people are inside now' })
   occupancy(@Param('id', ParseUUIDPipe) id: string, @Req() req: AppRequest): Promise<OccupancyDto> {
     return this.access.occupancy(this.tenantDb.tx, staffCaller(req), id);
+  }
+
+  @Get('locations/:id/in-gym')
+  @RequirePermission('access.read')
+  @ApiOperation({ summary: 'Members in the building now, with what they owe for goods' })
+  inGym(@Param('id', ParseUUIDPipe) id: string, @Req() req: AppRequest): Promise<InGymDto> {
+    return this.access.inGym(this.tenantDb.tx, staffCaller(req), id);
   }
 
   @Get('access/offline')

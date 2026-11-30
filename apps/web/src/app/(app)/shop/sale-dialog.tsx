@@ -93,15 +93,23 @@ export function ShopSaleDialog({
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    send(true);
+  }
+
+  /** `pay` false: everything goes on the member's tab, settled on the way out. */
+  function send(pay: boolean) {
     if (cart.length === 0) {
       action.fail(t('shop.sale.empty'));
       return;
     }
-    if (amountMinor === null || compareMinor(amountMinor, total) > 0) {
+    if (!pay && !(toMember && member)) {
+      return;
+    }
+    if (pay && (amountMinor === null || compareMinor(amountMinor, total) > 0)) {
       action.fail(t('billing.invalidAmount'));
       return;
     }
-    if (!toMember && leavesDebt) {
+    if (pay && !toMember && leavesDebt) {
       action.fail(t('errors.WALK_IN_FULL_PAYMENT'));
       return;
     }
@@ -117,8 +125,8 @@ export function ShopSaleDialog({
               unitId: line.unitId,
               quantity: line.quantity,
             })),
-            ...paymentFields(paymentRows, currency),
-            ...(leavesDebt && dueOn ? { dueOn } : {}),
+            ...(pay ? paymentFields(paymentRows, currency) : {}),
+            ...(pay && leavesDebt && dueOn ? { dueOn } : {}),
           },
           { idempotencyKey },
         ),
@@ -302,6 +310,18 @@ export function ShopSaleDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               {t('common.cancel')}
             </Button>
+            {toMember && member && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={action.pending || cart.length === 0}
+                onClick={() => {
+                  send(false);
+                }}
+              >
+                {t('shop.sale.toTab')}
+              </Button>
+            )}
             <Button type="submit" disabled={action.pending || cart.length === 0}>
               {amountMinor !== null && amountMinor !== '0'
                 ? t('billing.sale.sellAndPay', { amount: money(amountMinor, currency) })

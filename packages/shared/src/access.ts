@@ -263,6 +263,22 @@ export interface OccupancyDto {
   count: number;
 }
 
+/** A member in the building now (docs/TZ.md F-3.3.1): came in today and has not left. */
+export interface InGymMemberDto {
+  member: { id: string; firstName: string; lastName: string; photoUrl: string | null };
+  /** Their latest entry today. */
+  enteredAt: string;
+  /** Owed for goods taken here and not yet paid (their open tab); "0" when none. */
+  tabMinor: string;
+}
+
+export interface InGymDto {
+  locationId: string;
+  currency: string;
+  /** Latest to come in first. */
+  members: InGymMemberDto[];
+}
+
 /** What the live feed of a reception screen sends. */
 export interface AccessEventDto {
   checkIn: CheckInDto;

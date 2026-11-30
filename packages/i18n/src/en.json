@@ -1016,7 +1016,23 @@
       "decided": "Checked offline: it will be sent when the internet is back.",
       "noSnapshot": "No internet and no saved member list for this location yet. Let the member in by hand when the internet is back."
     },
-    "sell": "Sell goods"
+    "sell": "Sell goods",
+    "inGym": {
+      "title": "In the gym now",
+      "empty": "Nobody is in the gym right now.",
+      "since": "since {time}",
+      "tab": "{amount} on tab",
+      "addGoods": "Add goods",
+      "exit": "Exit",
+      "exitTitle": "{name}: exit",
+      "leftTitle": "{name} has left",
+      "paidAll": "The tab is paid in full.",
+      "stillOwes": "{amount} is still owed.",
+      "owes": "To pay",
+      "nothingOwed": "Nothing unpaid on the tab.",
+      "leaveOwing": "Let out owing",
+      "payAndExit": "Take {amount} and let out"
+    }
   },
   "dashboard": {
     "title": "Day at a glance",
@@ -1111,7 +1127,8 @@
       "walkInFull": "A walk-in customer pays in full.",
       "debt": "{amount} stays owed. It does not stop them at the door.",
       "onCredit": "Sell on credit",
-      "doneTitle": "Sold"
+      "doneTitle": "Sold",
+      "toTab": "Put on tab"
     },
     "sales": {
       "empty": "No sales yet.",

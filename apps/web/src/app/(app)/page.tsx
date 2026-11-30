@@ -5,6 +5,7 @@ import { getSession } from '@/lib/session';
 import { DailyReport } from './daily-report';
 import { memberScope } from './members/member-scope';
 import { MonthlyReport } from './monthly-report';
+import { InGymAtHome } from './reception/in-gym';
 
 export default async function HomePage() {
   const t = await getTranslations();
@@ -12,6 +13,9 @@ export default async function HomePage() {
   const canReport =
     session.kind === 'authenticated' &&
     (session.me.staff?.permissions.includes('reports.daily') ?? false);
+  const canSeeInGym =
+    session.kind === 'authenticated' &&
+    (session.me.staff?.permissions.includes('access.read') ?? false);
 
   return (
     <div className="flex flex-col gap-6">
@@ -19,6 +23,7 @@ export default async function HomePage() {
         <h1 className="text-3xl font-extrabold tracking-tight">{t('web.home.title')}</h1>
         {!canReport && <p className="text-muted-foreground">{t('web.home.subtitle')}</p>}
       </div>
+      {canSeeInGym && <InGymAtHome scope={await memberScope()} />}
       {canReport && <DailyReport scope={await memberScope()} />}
       {canReport && <MonthlyReport scope={await memberScope()} />}
     </div>

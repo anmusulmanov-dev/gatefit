@@ -27,6 +27,7 @@ import type { MemberScope } from '../members/member-scope';
 import { useMemberLocations } from '../members/member-ui';
 import { ShopSaleDialog } from '../shop/sale-dialog';
 import { CheckInBadge, useCheckInTime } from './access-ui';
+import { InGym } from './in-gym';
 import { CameraScanner } from './camera-scanner';
 import { ManualEntryDialog } from './manual-entry-dialog';
 import { ResultCard } from './result-card';
@@ -243,6 +244,8 @@ export function ReceptionDesk({ scope }: { scope: MemberScope }) {
         </div>
         <ResultCard result={result} pending={verify.pending} offline={decidedOffline} />
       </section>
+
+      <InGym location={location} version={feed.entries[0]?.id ?? feed.occupancy} />
 
       <section className="flex flex-col gap-3" aria-labelledby="recent-title">
         <h2 id="recent-title" className="text-lg font-semibold">
