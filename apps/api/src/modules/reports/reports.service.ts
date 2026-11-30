@@ -1,5 +1,8 @@
 import {
   addDays,
+  type AttendanceDto,
+  type AttendanceQuery,
+  MORNING_ENDS_BY,
   type DailyReportDto,
   type DailyReportQuery,
   ErrorCode,
@@ -81,10 +84,7 @@ export class ReportsService {
     const location = await this.locationFor(tx, caller, query.locationId);
     const zone = location.timezone;
     const month = query.month ?? localDate(this.clock.now(), zone).slice(0, 7);
-    const year = Number(month.slice(0, 4));
-    const monthNumber = Number(month.slice(5, 7));
-    const firstDay = `${month}-01`;
-    const lastDay = `${month}-${String(daysInMonth(year, monthNumber)).padStart(2, '0')}`;
+    const { firstDay, lastDay } = monthBounds(month);
     const from = startOfLocalDay(firstDay, zone);
     const to = startOfLocalDay(addDays(lastDay, 1), zone);
     const [currency, money, sales, newMembers, visits, ending] = await Promise.all([
@@ -112,6 +112,65 @@ export class ReportsService {
     };
   }
 
+  /**
+   * The attendance board of a location's month (docs/TZ.md F-3.3.2): each member with a
+   * membership in force that month, their plan's training days and the days they came.
+   */
+  async attendance(
+    tx: TenantTransaction,
+    caller: StaffCaller,
+    query: AttendanceQuery,
+  ): Promise<AttendanceDto> {
+    const location = await this.locationFor(tx, caller, query.locationId);
+    const zone = location.timezone;
+    const today = localDate(this.clock.now(), zone);
+    const month = query.month ?? today.slice(0, 7);
+    const { firstDay, lastDay } = monthBounds(month);
+    const lines = await this.memberships.inForceBetween(tx, location.id, firstDay, lastDay);
+    const ids = lines.map((line) => line.memberId);
+    const [contacts, visits] = await Promise.all([
+      this.members.contactsOf(tx, ids),
+      this.access.visitDays(
+        tx,
+        location,
+        ids,
+        startOfLocalDay(firstDay, zone),
+        startOfLocalDay(addDays(lastDay, 1), zone),
+      ),
+    ]);
+    const rows = lines.flatMap((line) => {
+      const member = contacts.get(line.memberId);
+      return member
+        ? [
+            {
+              member,
+              planName: line.planName,
+              trainingDays: line.trainingDays,
+              morning:
+                line.timeWindows.length > 0 &&
+                line.timeWindows.every((window) => window.to <= MORNING_ENDS_BY),
+              startsOn: line.startsOn < firstDay ? firstDay : line.startsOn,
+              endsOn: line.endsOn > lastDay ? lastDay : line.endsOn,
+              visits: visits.get(line.memberId) ?? [],
+            },
+          ]
+        : [];
+    });
+    rows.sort(
+      (a, b) =>
+        a.member.lastName.localeCompare(b.member.lastName) ||
+        a.member.firstName.localeCompare(b.member.firstName),
+    );
+    return {
+      month,
+      firstDay,
+      lastDay,
+      today,
+      location: { id: location.id, name: location.name, timezone: zone },
+      rows,
+    };
+  }
+
   private async locationFor(tx: TenantTransaction, caller: StaffCaller, locationId: string) {
     const location = await this.organizations.findLocation(tx, locationId);
     if (!location) {
@@ -122,4 +181,10 @@ export class ReportsService {
     }
     return location;
   }
+}
+
+/** The first and last day of a `YYYY-MM` month. */
+function monthBounds(month: string): { firstDay: string; lastDay: string } {
+  const days = daysInMonth(Number(month.slice(0, 4)), Number(month.slice(5, 7)));
+  return { firstDay: `${month}-01`, lastDay: `${month}-${String(days).padStart(2, '0')}` };
 }

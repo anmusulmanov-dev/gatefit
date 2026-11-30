@@ -41,6 +41,24 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 | Kalendar oyi tarifi, oy xulosasi  | Tayyor (2026-11-29)                         |
 | Bir necha usulda to'lov (F-4.1.1) | Tayyor (2026-11-30)                         |
 | Hozir zalda, ochiq hisob          | Tayyor (2026-11-30)                         |
+| Davomat jadvali (F-3.3.2)         | Tayyor (2026-11-30)                         |
+
+## 2026-11-30 — Davomat jadvali (F-3.3.2)
+
+### Qilindi
+
+- Tarif va abonementda `training_days` (smallint[]): mashg'ulot kunlari, faqat belgi, kirishni to'smaydi. Migratsiya `training_days` (jadvallar eski, RLS o'zgarmaydi). Tarif formasida "Mashg'ulot kunlari".
+- `GET /attendance?locationId&month` (`access.read`, reports modulida, pullik modulga bog'lanmagan): oyda abonementi amalda bo'lgan har a'zo, tarifi, mashg'ulot kunlari, ertalabki (kirish soatlari 17:00 gacha) va kelgan kunlari (filial vaqti bo'yicha).
+- Veb: bosh sahifada "Davomat": oy jadvali (✓ yashil, boshqa kuni sariq ✓, kelmagan qizil ✗), filtrlar: Hammasi, Ertalabkilar va ma'lumotdan chiqqan kun guruhlari.
+- Brothers uchun: 12 kunlik tarif ikkiga bo'linadi: "Du–Ch–Ju" va "Se–Pa–Sh", har biriga mashg'ulot kunlari belgilanadi.
+
+### Tekshirildi
+
+- `attendance.int-spec.ts` (3 ta), lint, typecheck, i18n:check, build, to'liq test, e2e.
+
+### Ma'lum muammolar
+
+- PR "Hozir zalda" (feat/in-gym-tab) CI'da `ci` qadami bir marta yiqildi, lokal (UTC ham) hammasi o'tadi; sabab CI logidan aniqlanmadi. Bu branch o'sha branch ustida.
 
 ## 2026-11-30 — "Hozir zalda" (F-3.3.1) va ochiq hisob (F-4.8.1)
 

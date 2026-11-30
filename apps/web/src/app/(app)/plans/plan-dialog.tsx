@@ -67,6 +67,7 @@ export function PlanDialog({
   );
   const [windows, setWindows] = useState(plan?.restrictions.timeWindows ?? []);
   const [weekdays, setWeekdays] = useState<Set<number>>(new Set(plan?.restrictions.weekdays ?? []));
+  const [trainingDays, setTrainingDays] = useState<Set<number>>(new Set(plan?.trainingDays ?? []));
   const [dailyLimit, setDailyLimit] = useState(String(plan?.restrictions.dailyVisitLimit ?? ''));
   const [locationIds, setLocationIds] = useState<Set<string>>(
     new Set(plan?.restrictions.locationIds ?? []),
@@ -115,6 +116,7 @@ export function PlanDialog({
         dailyVisitLimit: wholeNumber(dailyLimit),
         locationIds: [...locationIds],
       },
+      trainingDays: [...trainingDays],
       freeze: freezeAllowed
         ? {
             maxDays: wholeNumber(freezeMaxDays),
@@ -350,6 +352,25 @@ export function PlanDialog({
                   checked={weekdays.has(day)}
                   onChange={(event) => {
                     setWeekdays(toggle(weekdays, day, event.target.checked));
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-sm">
+              {t('plans.fields.trainingDays')}{' '}
+              <span className="text-muted-foreground">({t('plans.fields.trainingDaysHint')})</span>
+            </span>
+            <div className="flex flex-wrap gap-3">
+              {WEEKDAYS.map((day) => (
+                <CheckboxRow
+                  key={day}
+                  label={t(`plans.weekdays.${weekdayKey(day)}`)}
+                  checked={trainingDays.has(day)}
+                  onChange={(event) => {
+                    setTrainingDays(toggle(trainingDays, day, event.target.checked));
                   }}
                 />
               ))}

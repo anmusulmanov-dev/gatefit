@@ -1,4 +1,7 @@
 import {
+  type AttendanceDto,
+  type AttendanceQuery,
+  attendanceQuerySchema,
   type DailyReportDto,
   type DailyReportQuery,
   dailyReportQuerySchema,
@@ -47,5 +50,25 @@ export class ReportsController {
     @Req() req: AppRequest,
   ): Promise<MonthlyReportDto> {
     return this.reports.monthly(this.tenantDb.tx, staffCaller(req), query);
+  }
+}
+
+/** The attendance board: part of entry control, so not behind the reports module. */
+@ApiTags('reports')
+@Controller('attendance')
+export class AttendanceController {
+  constructor(
+    private readonly reports: ReportsService,
+    private readonly tenantDb: TenantDb,
+  ) {}
+
+  @Get()
+  @RequirePermission('access.read')
+  @ApiOperation({ summary: "A location's month: who came on which day, by training group" })
+  attendance(
+    @Query(new ZodPipe(attendanceQuerySchema)) query: AttendanceQuery,
+    @Req() req: AppRequest,
+  ): Promise<AttendanceDto> {
+    return this.reports.attendance(this.tenantDb.tx, staffCaller(req), query);
   }
 }

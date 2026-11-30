@@ -61,6 +61,7 @@ Uch daraja: platforma, tashkilot, filial. Huquqlar ruxsatlar (permissions) to'pl
 - F-3.2 (M) Qabulxona ekrani: a'zo fotosi, abonement holati, qolgan kun yoki tashrif, ruxsat yoki rad sababi.
 - F-3.3 (M) Kirish va chiqish jurnali, zalda hozir nechta odam bor.
 - F-3.3.1 (M) "Hozir zalda" ro'yxati (bosh sahifa va qabulxona): bugun kirgan va chiqmagan a'zolar, kirgan vaqti va ochiq hisobidagi summa bilan; "Chiqish" va "Narsa yozish" tugmalari. Ro'yxat va zaldagilar soni filial vaqti bo'yicha yarim tunda nolga tushadi (avval: oxirgi 3 soat). Joriy etildi (2026-11-30).
+- F-3.3.2 (M) Davomat jadvali (bosh sahifa, `access.read`): filial va oy bo'yicha a'zolar x kunlar. Kelgan kuni yashil ✓, o'z mashg'ulot kunidan boshqa kuni kelgan bo'lsa sariq ✓, kelishi kerak bo'lgan o'tgan kuni kelmagan bo'lsa qizil ✗ (mashg'ulot kunlari bo'lmasa har kun kutiladi). Filtr: Hammasi, Ertalabkilar (kirish soatlari 17:00 gacha), mashg'ulot kunlari guruhlari (masalan, Du–Ch–Ju, Se–Pa–Sh). Tarifda "Mashg'ulot kunlari" faqat belgi: kirishni to'smaydi, sotishda abonementga nusxalanadi. Joriy etildi (2026-11-30).
 - F-3.4 (M) Qo'lda kiritish (telefon yoki ism) va sababi.
 - F-3.5 (1) Turniket, eshik qulfi, RFID bilaguzuk va karta (mahalliy agent orqali).
 - F-3.6 (1) Oflayn rejim: agent oxirgi ruxsatlar ro'yxati bilan ishlaydi va keyin sinxronlaydi.

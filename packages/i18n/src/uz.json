@@ -757,7 +757,9 @@
       "active": "Sotuvda",
       "activeHint": "Sotuvdan olingan tarif boshqa sotilmaydi; sotilgan abonementlar o'zgarmaydi.",
       "term": "Muddat hisobi",
-      "termHint": "Kalendar oyi: abonement oy oxirida tugaydi. Oy o'rtasida ulansa narx va tashriflar oyning qolgan kunlariga qarab kamayadi."
+      "termHint": "Kalendar oyi: abonement oy oxirida tugaydi. Oy o'rtasida ulansa narx va tashriflar oyning qolgan kunlariga qarab kamayadi.",
+      "trainingDays": "Mashg'ulot kunlari",
+      "trainingDaysHint": "faqat davomat jadvali uchun, kirishni to'smaydi"
     },
     "terms": {
       "rolling": "Sotilgan kundan",
@@ -1285,6 +1287,22 @@
       "LOCATION_NOT_ASSIGNED": "Siz bu filialda ishlamaysiz",
       "PLAN_NOT_AT_LOCATION": "Tarif bu filialda amal qilmaydi",
       "OVERLAP": "A'zoda shu kunlarga boshqa abonement bor"
+    }
+  },
+  "attendance": {
+    "title": "Davomat",
+    "location": "Filial",
+    "month": "Oy",
+    "filter": "Guruh",
+    "all": "Hammasi",
+    "morning": "Ertalabkilar",
+    "member": "A'zo",
+    "visits": "Keldi",
+    "empty": "Bu oyda abonementi bor a'zo yo'q.",
+    "legend": {
+      "came": "keldi",
+      "otherDay": "boshqa kuni keldi",
+      "missed": "kelmadi"
     }
   }
 }
