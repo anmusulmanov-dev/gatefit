@@ -58,6 +58,11 @@ export const planRestrictionsSchema = z.object({
     .transform((days) => [...new Set(days)].sort())
     .default([]),
   dailyVisitLimit: z.number().int().min(1).max(20).nullable().default(null),
+  /**
+   * Visits allowed in one week, Monday to Sunday in the location's time zone (docs/TZ.md
+   * F-2.2.1): a 12-visit month at most 3 a week, even on days in a row.
+   */
+  weeklyVisitLimit: z.number().int().min(1).max(50).nullable().default(null),
   locationIds: z
     .array(z.uuid())
     .max(500)
@@ -70,6 +75,7 @@ export const NO_RESTRICTIONS: PlanRestrictions = {
   timeWindows: [],
   weekdays: [],
   dailyVisitLimit: null,
+  weeklyVisitLimit: null,
   locationIds: [],
 };
 

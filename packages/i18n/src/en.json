@@ -725,7 +725,8 @@
       "noFreeze": "cannot be frozen",
       "freeze": "freeze up to {days} days, {times} times, fee {fee}",
       "freezeFree": "freeze up to {days} days, {times} times, free",
-      "calendarMonth": "to the month's end"
+      "calendarMonth": "to the month's end",
+      "perWeek": "up to {count} a week"
     },
     "fields": {
       "name": "Name",
@@ -759,7 +760,8 @@
       "term": "Term",
       "termHint": "Calendar month: the membership ends at the end of the month. Bought mid-month, the price and visits shrink to the days left.",
       "trainingDays": "Training days",
-      "trainingDaysHint": "for the attendance board only; entry is not refused"
+      "trainingDaysHint": "for the attendance board only; entry is not refused",
+      "weeklyVisitLimit": "Visits per week"
     },
     "terms": {
       "rolling": "From the day of sale",
@@ -999,7 +1001,8 @@
       "wrong_location": "Not valid at this location",
       "wrong_day": "Not valid today",
       "outside_hours": "Not valid at this hour",
-      "daily_limit": "Daily visit limit reached"
+      "daily_limit": "Daily visit limit reached",
+      "weekly_limit": "Weekly visit limit reached"
     },
     "journal": {
       "title": "Entries",

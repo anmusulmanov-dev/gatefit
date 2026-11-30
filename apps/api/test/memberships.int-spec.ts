@@ -174,7 +174,13 @@ describe('Plans and memberships (integration)', () => {
         visitLimit: null,
         priceMinor: '45000000',
         currency: 'UZS',
-        restrictions: { timeWindows: [], weekdays: [], dailyVisitLimit: null, locationIds: [] },
+        restrictions: {
+          timeWindows: [],
+          weekdays: [],
+          dailyVisitLimit: null,
+          weeklyVisitLimit: null,
+          locationIds: [],
+        },
         trainingDays: [],
         freeze: { maxDays: 30, maxTimes: 2, minDays: 3, feeMinor: '1000000' },
         isActive: true,
@@ -215,6 +221,7 @@ describe('Plans and memberships (integration)', () => {
         timeWindows: [{ from: '07:00', to: '12:00' }],
         weekdays: [1, 3, 5],
         dailyVisitLimit: 1,
+        weeklyVisitLimit: null,
         locationIds: [one.id],
       });
       await owner

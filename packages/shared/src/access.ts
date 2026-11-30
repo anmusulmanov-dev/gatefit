@@ -42,6 +42,7 @@ export const ACCESS_DENY_REASONS = [
   'wrong_day',
   'outside_hours',
   'daily_limit',
+  'weekly_limit',
 ] as const;
 export type AccessDenyReason = (typeof ACCESS_DENY_REASONS)[number];
 
@@ -286,7 +287,8 @@ export interface AccessEventDto {
 }
 
 /** A membership as the reception screen needs it to decide on its own when offline. */
-export type OfflineMembershipDto = EntryMembership;
+/** `visitsThisWeek`: entries on it this week when the snapshot was made. */
+export type OfflineMembershipDto = EntryMembership & { visitsThisWeek?: number };
 
 export interface OfflineMemberDto {
   id: string;

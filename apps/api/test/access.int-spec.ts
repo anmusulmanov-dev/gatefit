@@ -517,6 +517,7 @@ describe('Entry control (integration)', () => {
         locationTimeZone: TZ,
         now: t.clock.now(),
         visitsToday: () => 0,
+        visitsThisWeek: () => 0,
       });
       expect(decision.allowed).toBe(true);
     });

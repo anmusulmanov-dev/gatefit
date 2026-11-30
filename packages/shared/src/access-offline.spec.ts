@@ -159,6 +159,37 @@ describe('decideOffline', () => {
     expect(limited.result.reason).toBe('daily_limit');
   });
 
+  it('adds this week from the snapshot to the queue for the weekly limit', async () => {
+    const weekly = (visitsThisWeek: number, generatedAt = NOW): OfflineSnapshotDto => {
+      const base = snapshot();
+      const [member] = base.members;
+      const [membership] = member?.memberships ?? [];
+      if (!member || !membership) throw new Error('No member in the snapshot');
+      return {
+        ...base,
+        generatedAt: generatedAt.toISOString(),
+        members: [
+          {
+            ...member,
+            memberships: [
+              {
+                ...membership,
+                restrictions: { ...NO_RESTRICTIONS, weeklyVisitLimit: 3 },
+                visitsThisWeek,
+              },
+            ],
+          },
+        ],
+      };
+    };
+    const token = await tokenFor(MEMBER, NOW);
+    expect((await decideOffline(weekly(3), token, [], NOW)).result.reason).toBe('weekly_limit');
+    expect((await decideOffline(weekly(2), token, [], NOW)).result.allowed).toBe(true);
+    // A snapshot from last week (Wednesday 25 November: last week began on the 16th).
+    const lastWeek = new Date('2026-11-20T05:00:00Z');
+    expect((await decideOffline(weekly(3, lastWeek), token, [], NOW)).result.allowed).toBe(true);
+  });
+
   it('refuses expired codes and members not in the snapshot, queuing the refusal', async () => {
     const old = await decideOffline(
       snapshot(),

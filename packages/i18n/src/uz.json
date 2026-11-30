@@ -725,7 +725,8 @@
       "noFreeze": "muzlatib bo'lmaydi",
       "freeze": "muzlatish {days} kungacha, {times} marta, narxi {fee}",
       "freezeFree": "muzlatish {days} kungacha, {times} marta, bepul",
-      "calendarMonth": "oy oxirigacha"
+      "calendarMonth": "oy oxirigacha",
+      "perWeek": "haftasiga {count} tagacha"
     },
     "fields": {
       "name": "Nomi",
@@ -759,7 +760,8 @@
       "term": "Muddat hisobi",
       "termHint": "Kalendar oyi: abonement oy oxirida tugaydi. Oy o'rtasida ulansa narx va tashriflar oyning qolgan kunlariga qarab kamayadi.",
       "trainingDays": "Mashg'ulot kunlari",
-      "trainingDaysHint": "faqat davomat jadvali uchun, kirishni to'smaydi"
+      "trainingDaysHint": "faqat davomat jadvali uchun, kirishni to'smaydi",
+      "weeklyVisitLimit": "Haftasiga tashriflar"
     },
     "terms": {
       "rolling": "Sotilgan kundan",
@@ -999,7 +1001,8 @@
       "wrong_location": "Bu filialda amal qilmaydi",
       "wrong_day": "Bugun amal qilmaydi",
       "outside_hours": "Bu soatda amal qilmaydi",
-      "daily_limit": "Kunlik tashrif limiti tugagan"
+      "daily_limit": "Kunlik tashrif limiti tugagan",
+      "weekly_limit": "Haftalik tashrif limiti tugagan"
     },
     "journal": {
       "title": "Kirishlar",

@@ -8,7 +8,7 @@ import {
   REPEAT_SCAN_SECONDS,
 } from './access';
 import { decideEntry, type EntryMembership, entryDaysLeft } from './access-rules';
-import { localDate, startOfLocalDay } from './dates';
+import { localDate, startOfLocalDay, weekStart } from './dates';
 
 // The reception screen's own decision while the internet is down (docs/TZ.md acceptance
 // criterion 11, docs/ADR/0010-access.md): the code's signature is checked with the
@@ -133,6 +133,14 @@ export async function decideOffline(
   );
   const tz = snapshot.location.timezone;
   const dayStart = startOfLocalDay(localDate(now, tz), tz).getTime();
+  const weekBegins = startOfLocalDay(weekStart(localDate(now, tz)), tz);
+  const snapshotWeek = new Map(
+    member.memberships.map((membership) => [
+      membership.id,
+      // A snapshot from last week counts nothing for this one.
+      new Date(snapshot.generatedAt) >= weekBegins ? (membership.visitsThisWeek ?? 0) : 0,
+    ]),
+  );
   const memberships: EntryMembership[] = member.memberships.map((membership) => {
     const spent = mine.filter((item) => item.membershipId === membership.id).length;
     return membership.visitsLeft === null
@@ -161,6 +169,12 @@ export async function decideOffline(
     visitsToday: (membershipId) =>
       mine.filter(
         (item) => item.membershipId === membershipId && new Date(item.at).getTime() >= dayStart,
+      ).length,
+    visitsThisWeek: (membershipId) =>
+      (snapshotWeek.get(membershipId) ?? 0) +
+      mine.filter(
+        (item) =>
+          item.membershipId === membershipId && new Date(item.at).getTime() >= weekBegins.getTime(),
       ).length,
   });
   if (!decision.allowed) {
