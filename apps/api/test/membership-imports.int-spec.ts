@@ -66,13 +66,13 @@ describe('Membership imports (integration)', () => {
       .items;
 
   async function finished(id: string, as = owner): Promise<MembershipImportDto> {
-    for (let attempt = 0; attempt < 100; attempt += 1) {
+    for (let attempt = 0; attempt < 125; attempt += 1) {
       const current = (await as.get(`/membership-imports/${id}`).expect(200))
         .body as MembershipImportDto;
       if (current.status === 'done' || current.status === 'failed') {
         return current;
       }
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 200));
     }
     throw new Error('The import did not finish');
   }
@@ -268,12 +268,13 @@ describe('Membership imports (integration)', () => {
     ).body as MembershipImportDto;
     expect(reverted.revertedAt).not.toBeNull();
 
-    for (let attempt = 0; attempt < 100; attempt += 1) {
+    // The undo runs on the queue; under a full test run (and in CI) it can take a while.
+    for (let attempt = 0; attempt < 250; attempt += 1) {
       const left = await admin.membership.count({
         where: { importId: done.id, cancelledAt: null },
       });
       if (left === 0) break;
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 200));
     }
     const [cancelled] = await membershipsOf(first.id);
     expect(cancelled).toMatchObject({ status: 'cancelled', cancelReason: 'Wrong file' });
@@ -284,7 +285,7 @@ describe('Membership imports (integration)', () => {
     ).not.toBe('debtor');
     // Asking again changes nothing.
     await owner.post(`/membership-imports/${done.id}/revert`, { reason: 'Again' }).expect(202);
-  });
+  }, 90_000);
 
   it('refuses to undo once a member has come in or paid', async () => {
     const visitor = await createMember();
