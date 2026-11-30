@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { getSession } from '@/lib/session';
 
+import { AttendanceBoard } from './attendance-board';
 import { DailyReport } from './daily-report';
 import { memberScope } from './members/member-scope';
 import { MonthlyReport } from './monthly-report';
@@ -24,6 +25,7 @@ export default async function HomePage() {
         {!canReport && <p className="text-muted-foreground">{t('web.home.subtitle')}</p>}
       </div>
       {canSeeInGym && <InGymAtHome scope={await memberScope()} />}
+      {canSeeInGym && <AttendanceBoard scope={await memberScope()} />}
       {canReport && <DailyReport scope={await memberScope()} />}
       {canReport && <MonthlyReport scope={await memberScope()} />}
     </div>

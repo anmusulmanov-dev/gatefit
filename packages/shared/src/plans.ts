@@ -35,6 +35,12 @@ export const CALENDAR_MONTH_PLAN_TYPES: readonly PlanType[] = ['duration', 'visi
 /** A calendar-month plan lasts at most this many months. */
 export const CALENDAR_MONTH_MAX_MONTHS = 12;
 
+/** ISO weekdays, 1 Monday ... 7 Sunday, each once and in order. */
+const isoWeekdaysSchema = z
+  .array(z.number().int().min(1).max(7))
+  .max(7)
+  .transform((days) => [...new Set(days)].sort());
+
 const timeOfDaySchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Time as HH:MM');
 
 /** Entry is allowed from `from` (inclusive) to `to` (exclusive), in the location's time. */
@@ -100,6 +106,11 @@ const planFields = {
   visitLimit: z.number().int().min(1).max(1000).nullish(),
   priceMinor: minorAmountSchema,
   restrictions: planRestrictionsSchema.default(NO_RESTRICTIONS),
+  /**
+   * Days the member is expected on (Mon-Wed-Fri, say), shown on the attendance board
+   * (docs/TZ.md F-3.3.2). Unlike `restrictions.weekdays` they never refuse entry.
+   */
+  trainingDays: isoWeekdaysSchema.default([]),
   freeze: planFreezeSchema.default(NO_FREEZE),
 };
 
@@ -161,6 +172,7 @@ export const planUpdateSchema = z
     visitLimit: z.number().int().min(1).max(1000).nullable().optional(),
     priceMinor: minorAmountSchema.optional(),
     restrictions: planRestrictionsSchema.optional(),
+    trainingDays: isoWeekdaysSchema.optional(),
     freeze: planFreezeSchema.optional(),
     /** An inactive plan is no longer sold; memberships already sold are not affected. */
     isActive: z.boolean().optional(),
@@ -190,6 +202,7 @@ export interface PlanDto {
   priceMinor: string;
   currency: string;
   restrictions: PlanRestrictions;
+  trainingDays: number[];
   freeze: PlanFreeze;
   isActive: boolean;
   createdAt: string;

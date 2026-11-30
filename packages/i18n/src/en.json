@@ -757,7 +757,9 @@
       "active": "On sale",
       "activeHint": "A withdrawn plan is no longer sold; memberships already sold are not affected.",
       "term": "Term",
-      "termHint": "Calendar month: the membership ends at the end of the month. Bought mid-month, the price and visits shrink to the days left."
+      "termHint": "Calendar month: the membership ends at the end of the month. Bought mid-month, the price and visits shrink to the days left.",
+      "trainingDays": "Training days",
+      "trainingDaysHint": "for the attendance board only; entry is not refused"
     },
     "terms": {
       "rolling": "From the day of sale",
@@ -1285,6 +1287,22 @@
       "LOCATION_NOT_ASSIGNED": "You don't work at this location",
       "PLAN_NOT_AT_LOCATION": "The plan is not valid at this location",
       "OVERLAP": "The member has another membership on these days"
+    }
+  },
+  "attendance": {
+    "title": "Attendance",
+    "location": "Location",
+    "month": "Month",
+    "filter": "Group",
+    "all": "Everyone",
+    "morning": "Mornings",
+    "member": "Member",
+    "visits": "Came",
+    "empty": "No members with a membership this month.",
+    "legend": {
+      "came": "came",
+      "otherDay": "came on another day",
+      "missed": "did not come"
     }
   }
 }

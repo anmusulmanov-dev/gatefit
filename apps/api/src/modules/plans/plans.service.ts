@@ -39,6 +39,7 @@ export function toPlanDto(row: Plan): PlanDto {
     priceMinor: row.priceMinor.toString(),
     currency: row.currency,
     restrictions: readRestrictions(row.restrictions),
+    trainingDays: row.trainingDays,
     freeze: {
       maxDays: row.freezeMaxDays,
       maxTimes: row.freezeMaxTimes,
@@ -61,6 +62,7 @@ const PLAN_FIELDS = [
   'visitLimit',
   'priceMinor',
   'restrictions',
+  'trainingDays',
   'freeze',
   'isActive',
 ] as const;
@@ -123,6 +125,7 @@ export class PlansService {
         priceMinor: BigInt(input.priceMinor),
         currency,
         restrictions: input.restrictions,
+        trainingDays: input.trainingDays,
         freezeMaxDays: input.freeze.maxDays,
         freezeMaxTimes: input.freeze.maxTimes,
         freezeMinDays: input.freeze.minDays,
@@ -180,6 +183,7 @@ export class PlansService {
         visitLimit: visitLimitFor(merged.type, merged.visitLimit),
         priceMinor: input.priceMinor === undefined ? undefined : BigInt(input.priceMinor),
         restrictions: input.restrictions,
+        trainingDays: input.trainingDays,
         freezeMaxDays: input.freeze?.maxDays,
         freezeMaxTimes: input.freeze?.maxTimes,
         freezeMinDays: input.freeze?.minDays,

@@ -312,3 +312,45 @@ export interface AccessSyncResultDto {
   /** Entries already received earlier. */
   duplicates: number;
 }
+
+// ---------------------------------------------------------------------------
+// Attendance board (docs/TZ.md F-3.3.2): who came on which day of a month.
+// ---------------------------------------------------------------------------
+
+export const attendanceQuerySchema = z.object({
+  locationId: z.uuid(),
+  /** `YYYY-MM` in the location's calendar; this month there when omitted. */
+  month: z
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Month as YYYY-MM')
+    .optional(),
+});
+export type AttendanceQuery = z.infer<typeof attendanceQuerySchema>;
+
+/** A plan's entry hours that all end by this time make its holders the morning group. */
+export const MORNING_ENDS_BY = '17:00';
+
+export interface AttendanceRowDto {
+  member: { id: string; firstName: string; lastName: string; phone: string };
+  /** The membership in force latest in the month. */
+  planName: string;
+  /** Days they are expected on (ISO weekdays); empty: any day. Never refuse entry. */
+  trainingDays: number[];
+  /** Their plan lets them in only until MORNING_ENDS_BY. */
+  morning: boolean;
+  /** The days their memberships cover, clipped to the month. */
+  startsOn: string;
+  endsOn: string;
+  /** Days of the month they came in on, `YYYY-MM-DD`. */
+  visits: string[];
+}
+
+export interface AttendanceDto {
+  month: string;
+  firstDay: string;
+  lastDay: string;
+  /** Today in the location's calendar: later days have not happened yet. */
+  today: string;
+  location: { id: string; name: string; timezone: string };
+  rows: AttendanceRowDto[];
+}

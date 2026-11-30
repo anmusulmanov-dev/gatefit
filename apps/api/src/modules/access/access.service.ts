@@ -510,6 +510,36 @@ export class AccessService {
     return { locationId: location.id, count: inside.length };
   }
 
+  /**
+   * The calendar days (in the location's time zone) each member came in here between two
+   * instants: for the attendance board.
+   */
+  async visitDays(
+    tx: TenantTransaction,
+    location: { id: string; timezone: string },
+    memberIds: readonly string[],
+    from: Date,
+    to: Date,
+  ): Promise<Map<string, string[]>> {
+    const days = new Map<string, string[]>();
+    if (memberIds.length === 0) {
+      return days;
+    }
+    const rows = await tx.$queryRaw<{ member_id: string; day: string }[]>`
+      SELECT member_id, to_char(at AT TIME ZONE ${location.timezone}, 'YYYY-MM-DD') AS day
+      FROM check_ins
+      WHERE location_id = ${location.id}::uuid AND member_id = ANY(${[...memberIds]}::uuid[])
+        AND result = 'allowed' AND direction = 'in' AND at >= ${from} AND at < ${to}
+      GROUP BY 1, 2
+      ORDER BY 2`;
+    for (const row of rows) {
+      const list = days.get(row.member_id) ?? [];
+      list.push(row.day);
+      days.set(row.member_id, list);
+    }
+    return days;
+  }
+
   /** Members whose latest allowed movement here today was coming in, latest first. */
   private async insideNow(
     tx: TenantTransaction,

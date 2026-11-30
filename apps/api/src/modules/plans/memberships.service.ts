@@ -229,6 +229,7 @@ export class MembershipsService implements MembershipFacts {
         priceMinor,
         currency: plan.currency,
         restrictions,
+        trainingDays: plan.trainingDays,
         freezeMaxDays: plan.freezeMaxDays,
         freezeMaxTimes: plan.freezeMaxTimes,
         freezeMinDays: plan.freezeMinDays,
@@ -334,6 +335,7 @@ export class MembershipsService implements MembershipFacts {
         priceMinor: plan.priceMinor,
         currency: plan.currency,
         restrictions,
+        trainingDays: plan.trainingDays,
         freezeMaxDays: plan.freezeMaxDays,
         freezeMaxTimes: plan.freezeMaxTimes,
         freezeMinDays: plan.freezeMinDays,
@@ -803,6 +805,62 @@ export class MembershipsService implements MembershipFacts {
   }
 
   /**
+   * One line per member with a membership of this location in force on any day between
+   * two calendar days: for the attendance board. Several memberships of one member merge:
+   * the span covers them all, the plan is the one that starts latest.
+   */
+  async inForceBetween(
+    tx: TenantTransaction,
+    locationId: string,
+    firstDay: string,
+    lastDay: string,
+  ): Promise<
+    {
+      memberId: string;
+      planName: string;
+      trainingDays: number[];
+      timeWindows: { from: string; to: string }[];
+      startsOn: string;
+      endsOn: string;
+    }[]
+  > {
+    const rows = await tx.membership.findMany({
+      where: {
+        locationId,
+        cancelledAt: null,
+        deletedAt: null,
+        startsOn: { lte: dateColumn(lastDay) },
+        endsOn: { gte: dateColumn(firstDay) },
+      },
+      select: {
+        memberId: true,
+        planName: true,
+        trainingDays: true,
+        restrictions: true,
+        startsOn: true,
+        endsOn: true,
+      },
+      orderBy: [{ startsOn: 'asc' }, { id: 'asc' }],
+    });
+    const byMember = new Map<string, ReturnType<typeof lineOf>>();
+    for (const row of rows) {
+      const line = lineOf(row);
+      const seen = byMember.get(row.memberId);
+      byMember.set(
+        row.memberId,
+        seen
+          ? {
+              ...line,
+              startsOn: seen.startsOn < line.startsOn ? seen.startsOn : line.startsOn,
+              endsOn: seen.endsOn > line.endsOn ? seen.endsOn : line.endsOn,
+            }
+          : line,
+      );
+    }
+    return [...byMember.values()];
+  }
+
+  /**
    * Memberships sold at a location between two instants, by plan, at the price they were
    * sold for: for the monthly report. Imported and cancelled ones are left out.
    */
@@ -1027,6 +1085,24 @@ function toFreezeDto(row: FreezeRow): MembershipFreezeDto {
     currency: row.currency,
     endedEarly: row.endedEarlyAt !== null,
     createdAt: row.createdAt.toISOString(),
+  };
+}
+
+function lineOf(row: {
+  memberId: string;
+  planName: string;
+  trainingDays: number[];
+  restrictions: Prisma.JsonValue;
+  startsOn: Date;
+  endsOn: Date;
+}) {
+  return {
+    memberId: row.memberId,
+    planName: row.planName,
+    trainingDays: row.trainingDays,
+    timeWindows: readRestrictions(row.restrictions).timeWindows,
+    startsOn: isoDate(row.startsOn),
+    endsOn: isoDate(row.endsOn),
   };
 }
 

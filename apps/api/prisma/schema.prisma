@@ -445,6 +445,9 @@ model Plan {
   type           PlanType
   // calendar_month: memberships end with a calendar month and a late start is prorated.
   term           PlanTerm     @default(rolling)
+  // ISO weekdays the member is expected on (1 Monday ... 7 Sunday), for the attendance
+  // board only: unlike restrictions.weekdays they never refuse entry. Empty: any day.
+  trainingDays   Int[]        @default([]) @map("training_days") @db.SmallInt
   durationValue  Int          @map("duration_value")
   durationUnit   DurationUnit @map("duration_unit")
   // null: unlimited visits within the term.
@@ -486,6 +489,8 @@ model Membership {
   priceMinor      BigInt           @map("price_minor")
   currency        String           @db.Char(3)
   restrictions    Json
+  // The plan's training days at the time of sale (attendance board only).
+  trainingDays    Int[]            @default([]) @map("training_days") @db.SmallInt
   freezeMaxDays   Int              @map("freeze_max_days")
   freezeMaxTimes  Int              @map("freeze_max_times")
   freezeMinDays   Int              @map("freeze_min_days")
