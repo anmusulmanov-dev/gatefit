@@ -23,7 +23,13 @@ export function readRestrictions(value: unknown): PlanRestrictions {
   const parsed = planRestrictionsSchema.safeParse(value);
   return parsed.success
     ? parsed.data
-    : { timeWindows: [], weekdays: [], dailyVisitLimit: null, locationIds: [] };
+    : {
+        timeWindows: [],
+        weekdays: [],
+        dailyVisitLimit: null,
+        weeklyVisitLimit: null,
+        locationIds: [],
+      };
 }
 
 export function toPlanDto(row: Plan): PlanDto {

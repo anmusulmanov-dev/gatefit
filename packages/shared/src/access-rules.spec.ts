@@ -25,6 +25,7 @@ const context = (overrides: Partial<EntryContext> = {}): EntryContext => ({
   locationTimeZone: 'Asia/Tashkent',
   now: NOW,
   visitsToday: () => 0,
+  visitsThisWeek: () => 0,
   ...overrides,
 });
 
@@ -67,6 +68,13 @@ describe('entryRefusal', () => {
     expect(
       entryRefusal(restricted({ dailyVisitLimit: 2 }), context({ visitsToday: () => 2 })),
     ).toBe('daily_limit');
+    // Three a week, even on days in a row: the fourth is refused, the third is not.
+    expect(
+      entryRefusal(restricted({ weeklyVisitLimit: 3 }), context({ visitsThisWeek: () => 3 })),
+    ).toBe('weekly_limit');
+    expect(
+      entryRefusal(restricted({ weeklyVisitLimit: 3 }), context({ visitsThisWeek: () => 2 })),
+    ).toBeNull();
   });
 });
 

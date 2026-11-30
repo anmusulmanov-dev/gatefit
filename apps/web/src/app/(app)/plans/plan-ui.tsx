@@ -60,6 +60,9 @@ export function useRestrictionLines() {
     if (restrictions.dailyVisitLimit !== null) {
       lines.push(t('summary.perDay', { count: restrictions.dailyVisitLimit }));
     }
+    if (restrictions.weeklyVisitLimit !== null) {
+      lines.push(t('summary.perWeek', { count: restrictions.weeklyVisitLimit }));
+    }
     if (restrictions.locationIds.length > 0) {
       lines.push(restrictions.locationIds.map((id) => locationNames.get(id) ?? '?').join(', '));
     }

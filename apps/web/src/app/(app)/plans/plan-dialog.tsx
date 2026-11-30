@@ -69,6 +69,7 @@ export function PlanDialog({
   const [weekdays, setWeekdays] = useState<Set<number>>(new Set(plan?.restrictions.weekdays ?? []));
   const [trainingDays, setTrainingDays] = useState<Set<number>>(new Set(plan?.trainingDays ?? []));
   const [dailyLimit, setDailyLimit] = useState(String(plan?.restrictions.dailyVisitLimit ?? ''));
+  const [weeklyLimit, setWeeklyLimit] = useState(String(plan?.restrictions.weeklyVisitLimit ?? ''));
   const [locationIds, setLocationIds] = useState<Set<string>>(
     new Set(plan?.restrictions.locationIds ?? []),
   );
@@ -114,6 +115,7 @@ export function PlanDialog({
         timeWindows: windows,
         weekdays: [...weekdays],
         dailyVisitLimit: wholeNumber(dailyLimit),
+        weeklyVisitLimit: wholeNumber(weeklyLimit),
         locationIds: [...locationIds],
       },
       trainingDays: [...trainingDays],
@@ -391,6 +393,23 @@ export function PlanDialog({
               value={dailyLimit}
               onChange={(event) => {
                 setDailyLimit(event.target.value);
+              }}
+            />
+          </Field>
+          <Field
+            id="plan-weekly"
+            label={t('plans.fields.weeklyVisitLimit')}
+            optional={t('common.optional')}
+          >
+            <Input
+              id="plan-weekly"
+              type="number"
+              min={1}
+              inputMode="numeric"
+              className="w-24"
+              value={weeklyLimit}
+              onChange={(event) => {
+                setWeeklyLimit(event.target.value);
               }}
             />
           </Field>

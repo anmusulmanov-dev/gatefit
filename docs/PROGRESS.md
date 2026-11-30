@@ -42,6 +42,20 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 | Bir necha usulda to'lov (F-4.1.1) | Tayyor (2026-11-30)                         |
 | Hozir zalda, ochiq hisob          | Tayyor (2026-11-30)                         |
 | Davomat jadvali (F-3.3.2)         | Tayyor (2026-11-30)                         |
+| Haftalik tashrif limiti (F-2.2.1) | Tayyor (2026-11-30)                         |
+
+## 2026-11-30 — Haftalik tashrif limiti (F-2.2.1)
+
+### Qilindi
+
+- `restrictions.weeklyVisitLimit` (JSON ichida, migratsiya yo'q), rad sababi `weekly_limit`, `weekStart` (dushanba).
+- Onlayn: shu haftadagi ruxsat berilgan kirishlar abonement bo'yicha sanaladi. Oflayn: nusxa (`/access/offline`) har cheklangan abonement uchun `visitsThisWeek` beradi, ekran unga navbatdagi kirishlarni qo'shadi; o'tgan haftadagi nusxa hisobga olinmaydi.
+- Tarif formasida "Haftasiga tashriflar", xulosada "haftasiga N tagacha".
+- Brothers: 12 kunlik — 3, 16 kunlik — 4, 20 kunlik — 5, hammasida kuniga 1.
+
+### Tekshirildi
+
+- `weekly-limit.int-spec.ts`, `access-rules.spec.ts`, `access-offline.spec.ts`, `dates.spec.ts`; lint, typecheck, i18n:check, build, to'liq test, e2e.
 
 ## 2026-11-30 — Davomat jadvali (F-3.3.2)
 

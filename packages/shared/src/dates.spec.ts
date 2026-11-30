@@ -7,6 +7,7 @@ import {
   localTime,
   startOfLocalDay,
   termEndDate,
+  weekStart,
 } from './dates';
 
 describe('calendar arithmetic', () => {
@@ -93,5 +94,13 @@ describe('time zones', () => {
     expect(localDate(start, 'America/Santiago')).toBe('2026-09-06');
     expect(localTime(start, 'America/Santiago')).toBe('01:00');
     expect(localDate(new Date(start.getTime() - 1000), 'America/Santiago')).toBe('2026-09-05');
+  });
+});
+
+describe('weekStart', () => {
+  it('is the Monday of the week, across months and years', () => {
+    expect(weekStart('2026-12-02')).toBe('2026-11-30');
+    expect(weekStart('2026-11-30')).toBe('2026-11-30');
+    expect(weekStart('2027-01-03')).toBe('2026-12-28');
   });
 });

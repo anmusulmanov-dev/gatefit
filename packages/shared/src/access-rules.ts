@@ -29,6 +29,8 @@ export interface EntryContext {
   now: Date;
   /** Visits already counted today (location's day) against this membership. */
   visitsToday: (membershipId: string) => number;
+  /** Visits already counted this week (Monday to Sunday, location's days). */
+  visitsThisWeek: (membershipId: string) => number;
 }
 
 /** The member's status (packages/shared/src/members.ts): `blocked` and `debtor` are refused. */
@@ -72,6 +74,12 @@ export function entryRefusal(
   ) {
     return 'daily_limit';
   }
+  if (
+    restrictions.weeklyVisitLimit !== null &&
+    context.visitsThisWeek(membership.id) >= restrictions.weeklyVisitLimit
+  ) {
+    return 'weekly_limit';
+  }
   return null;
 }
 
@@ -81,6 +89,7 @@ export function entryRefusal(
  */
 const REFUSAL_RANK: Record<AccessDenyReason, number> = {
   daily_limit: 0,
+  weekly_limit: 0,
   outside_hours: 1,
   wrong_day: 2,
   wrong_location: 3,

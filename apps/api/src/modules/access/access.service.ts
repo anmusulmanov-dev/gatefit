@@ -25,6 +25,7 @@ import {
   type QrTokenDto,
   REPEAT_SCAN_SECONDS,
   startOfLocalDay,
+  weekStart,
 } from '@gatefit/shared';
 import { Injectable } from '@nestjs/common';
 import { AuditService } from '../../common/audit/audit.service';
@@ -270,6 +271,16 @@ export class AccessService {
     const now = this.clock.now();
     const memberships = await this.memberships.entryMemberships(tx, { locationId }, now);
     const profiles = await this.members.entryProfiles(tx, { ids: [...memberships.keys()] }, false);
+    // Weekly limits need this week's entries so far, which the screen cannot see offline.
+    const limited = [...memberships.values()]
+      .flat()
+      .filter((membership) => membership.restrictions.weeklyVisitLimit !== null)
+      .map((membership) => membership.id);
+    const week = await this.visitsSince(
+      tx,
+      limited,
+      startOfLocalDay(weekStart(localDate(now, location.timezone)), location.timezone),
+    );
     return {
       generatedAt: now.toISOString(),
       location: { id: location.id, name: location.name, timezone: location.timezone },
@@ -283,7 +294,11 @@ export class AccessService {
                 firstName: profile.firstName,
                 lastName: profile.lastName,
                 status: profile.status,
-                memberships: list,
+                memberships: list.map((membership) =>
+                  membership.restrictions.weeklyVisitLimit === null
+                    ? membership
+                    : { ...membership, visitsThisWeek: week.get(membership.id) ?? 0 },
+                ),
               },
             ]
           : [];
@@ -387,12 +402,21 @@ export class AccessService {
     location: LocationDto,
     now: Date,
   ): Promise<EntryDecision> {
-    const visits = await this.visitsToday(tx, profile.id, location, now);
+    const today = localDate(now, location.timezone);
+    const [visits, week] = await Promise.all([
+      this.visitsToday(tx, profile.id, location, now),
+      this.visitsSince(
+        tx,
+        memberships.map((membership) => membership.id),
+        startOfLocalDay(weekStart(today), location.timezone),
+      ),
+    ]);
     return decideEntry(profile.status, memberships, {
       locationId: location.id,
       locationTimeZone: location.timezone,
       now,
       visitsToday: (membershipId) => visits.get(membershipId) ?? 0,
+      visitsThisWeek: (membershipId) => week.get(membershipId) ?? 0,
     });
   }
 
@@ -405,6 +429,34 @@ export class AccessService {
       (await this.memberships.entryMemberships(tx, { memberIds: [memberId] }, now)).get(memberId) ??
       []
     );
+  }
+
+  /** Entries let in on each membership since an instant (the week's start, say). */
+  private async visitsSince(
+    tx: TenantTransaction,
+    membershipIds: readonly string[],
+    since: Date,
+  ): Promise<Map<string, number>> {
+    const visits = new Map<string, number>();
+    if (membershipIds.length === 0) {
+      return visits;
+    }
+    const rows = await tx.checkIn.groupBy({
+      by: ['membershipId'],
+      where: {
+        membershipId: { in: [...membershipIds] },
+        result: 'allowed',
+        direction: 'in',
+        at: { gte: since },
+      },
+      _count: { _all: true },
+    });
+    for (const row of rows) {
+      if (row.membershipId) {
+        visits.set(row.membershipId, row._count._all);
+      }
+    }
+    return visits;
   }
 
   /** Entries let in today (the location's day), per membership. */
