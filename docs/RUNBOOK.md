@@ -57,10 +57,18 @@ audited as the system (`source: "catalog"`), and a plan or product of the same n
 skipped, so it is safe to run again. Keep clubs' files out of the repository.
 
 ```bash
+cd /srv/gatefit
 # Check first: everything is validated and written, then rolled back.
-docker compose --env-file .env -f infra/docker-compose.staging.yml run --rm   -v /srv/catalog:/catalog:ro migrate pnpm load:catalog <slug> /catalog/<slug>.json --dry-run
+docker compose --project-name gatefit-staging --env-file .env \
+  -f infra/docker-compose.staging.yml run --rm --no-deps \
+  -v /srv/catalog:/catalog:ro migrate \
+  pnpm load:catalog <slug> /catalog/<slug>.json --dry-run
 # Then for real: the same without --dry-run.
 ```
+
+`--project-name` must match the running stack (`docker compose ls`). Without it Compose
+starts a new, empty project next to it, and the script cannot reach the database.
+`--no-deps` keeps it from starting a second Postgres.
 
 ## Backups
 
