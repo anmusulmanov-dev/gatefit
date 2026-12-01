@@ -9,3 +9,7 @@ allowBuilds:
   # Optional native speed-up of bullmq's msgpack; the pure JS fallback is enough.
   msgpackr-extract: false
   prisma: true
+overrides:
+  # GHSA-ghv9-86vm-4v8m (critical): command injection on Windows. Comes in through jest,
+  # prisma and other tooling; pinned to the patched 7.x until they move to it themselves.
+  cross-spawn: 7.1.2
