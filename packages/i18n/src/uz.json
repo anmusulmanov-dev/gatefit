@@ -942,6 +942,14 @@
       "remove": "Olib tashlash",
       "methodN": "{n}-usul",
       "amountN": "{n}-summa"
+    },
+    "writeOff": {
+      "action": "Hisobdan chiqarish",
+      "title": "{number} hisobini hisobdan chiqarish",
+      "description": "{amount} qarz yopiladi, pul olinmaydi. To'langan qismi o'zgarmaydi. Auditga yoziladi.",
+      "reason": "Sabab",
+      "reasonRequired": "Sababini yozing.",
+      "confirm": "Hisobdan chiqarish"
     }
   },
   "access": {

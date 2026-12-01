@@ -44,6 +44,18 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 | Davomat jadvali (F-3.3.2)         | Tayyor (2026-11-30)                         |
 | Haftalik tashrif limiti (F-2.2.1) | Tayyor (2026-11-30)                         |
 
+## 2026-12-01 — Hisobni hisobdan chiqarish tugmasi
+
+### Qilindi
+
+- A'zo kartasida to'lanmagan hisobda "Hisobdan chiqarish" (`payments.refund`, sabab majburiy): mavjud `POST /invoices/{id}/void`, oldin panelda tugmasi yo'q edi.
+- Sabab: Brothers'da xato sotuv (summa avtomatik to'liq naqd bo'lib qolgan), abonement bekor qilingandan keyin qaytarish qilingan, natijada bekor qilingan abonementning hisobi qarz bo'lib qolgan.
+
+### Qoldi
+
+- Sotish oynasida "Qarzga sotish" tugmasi (summa 0, muddat oy oxiri), bir xil tarifni qayta sotishda ogohlantirish, hisob muddatini o'zgartirish.
+- Abonementni bekor qilish to'langan hisobni ham qaytarishni taklif qilsin (tartib xatosining oldini olish).
+
 ## 2026-11-30 — Katalog yuklagich (zal tariflari va mahsulotlari)
 
 ### Qilindi
