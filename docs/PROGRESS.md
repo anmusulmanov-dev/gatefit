@@ -44,6 +44,19 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 | Davomat jadvali (F-3.3.2)         | Tayyor (2026-11-30)                         |
 | Haftalik tashrif limiti (F-2.2.1) | Tayyor (2026-11-30)                         |
 
+## 2026-12-01 — Abonement importini bekor qilish: yo'qolib qoladigan fon vazifasi
+
+### Qilindi
+
+- Sabab: `revert` bekor qilish vazifasini so'rov tranzaksiyasi ichida navbatga qo'yadi. Ishchi vazifani commit'dan oldin olsa, `revertedAt` hali ko'rinmaydi va `undo` jim qaytardi: vazifa "bajarildi" bo'lib o'chdi, abonementlar `active` qoldi. To'liq test yugurishida (yuklama ostida) `membership-imports.int-spec.ts` shu sababli tasodifan yiqilardi; CI'da va prod'da ham bo'lishi mumkin edi.
+- Tuzatish: `undo` endi bunday holatda `NotQueuedYet` tashlaydi va BullMQ qayta urinadi (`write` yo'li allaqachon shunday ishlaydi). Import umuman yo'q bo'lsa jim qaytadi.
+- Tasdiq: `revert` ga sun'iy 500 ms kechikish qo'shilganda eski kod testi har safar yiqildi, yangi kod o'tdi. Birlik testi: `membership-imports.service.spec.ts`. To'liq API to'plami `--maxWorkers=2` bilan 3 marta ketma-ket yashil.
+- Soatlik vazifalar (`MembershipStatusJob`, `DebtStatusJob`) sabab emas: `undo` "ishlatilgan/to'langan" ni tekshirmaydi, `cancelImported` holatdan qat'i nazar bekor qiladi.
+
+### Ma'lum muammo
+
+- Agar `revert` tranzaksiyasi navbatga qo'ygandan keyin orqaga qaytsa (juda kam), vazifa 8 urinishdan keyin `failed` bo'ladi va `revert-<id>` jobId band qoladi: keyingi `revert` yangi vazifa qo'ya olmaydi. `write` da ham xuddi shunday. Yechim (keyin): `failed` vazifani qayta ishga tushirish yoki navbatga `afterCommit` + qayta yuborish.
+
 ## 2026-11-30 — Katalog yuklagich (zal tariflari va mahsulotlari)
 
 ### Qilindi
