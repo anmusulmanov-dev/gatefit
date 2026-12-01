@@ -392,8 +392,13 @@ export class MembershipImportsService implements OnModuleInit {
     const row = await this.tenantDb.run(organizationId, (tx) =>
       tx.membershipImport.findUnique({ where: { id: importId } }),
     );
-    if (!row?.revertedAt) {
+    if (!row) {
       return;
+    }
+    if (!row.revertedAt) {
+      // The job is queued inside the revert request's transaction, so it can start before
+      // that commits. Returning here would drop the undo for good: retry instead.
+      throw new NotQueuedYet('The undo is not committed yet');
     }
     const caller = uploaderOf(row, row.revertedBy ?? row.createdBy);
     const reason = row.revertReason ?? 'Import undone';
