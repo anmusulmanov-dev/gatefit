@@ -942,6 +942,14 @@
       "remove": "Remove",
       "methodN": "Method {n}",
       "amountN": "Amount {n}"
+    },
+    "writeOff": {
+      "action": "Write off",
+      "title": "Write off invoice {number}",
+      "description": "The {amount} owed is closed without payment. What was paid stays paid. Recorded in the audit.",
+      "reason": "Reason",
+      "reasonRequired": "Give a reason.",
+      "confirm": "Write off"
     }
   },
   "access": {

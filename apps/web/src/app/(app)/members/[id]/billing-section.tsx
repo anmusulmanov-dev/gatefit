@@ -4,12 +4,13 @@ import { type InvoiceDto, newIdempotencyKey, type Page, type PaymentDto } from '
 import { useFormatter, useTranslations } from 'next-intl';
 import { type SubmitEvent, useState } from 'react';
 
-import { FormActions, FormMessage } from '@/components/form';
+import { Field, FormActions, FormMessage } from '@/components/form';
 import { Empty, LoadFailed, Loading } from '@/components/page-states';
 import { useCan } from '@/components/staff-session';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { api } from '@/lib/api';
 import { useApiAction, useApiGet } from '@/lib/use-api';
 
@@ -30,7 +31,11 @@ import {
 import { RefundDialog } from '../../billing/refund-dialog';
 import { useCalendarDate, useMoney } from '../../plans/plan-ui';
 
-type Open = { kind: 'pay'; invoice: InvoiceDto } | { kind: 'refund'; payment: PaymentDto } | null;
+type Open =
+  | { kind: 'pay'; invoice: InvoiceDto }
+  | { kind: 'writeOff'; invoice: InvoiceDto }
+  | { kind: 'refund'; payment: PaymentDto }
+  | null;
 
 /** A member's invoices and payments on their card: what is owed, paying it, refunds. */
 export function BillingSection({
@@ -143,6 +148,17 @@ export function BillingSection({
                   })}
                 </Button>
               )}
+              {canRefund && invoice.balanceMinor !== '0' && invoice.status !== 'void' && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setOpen({ kind: 'writeOff', invoice });
+                  }}
+                >
+                  {t('billing.writeOff.action')}
+                </Button>
+              )}
             </li>
           ))}
         </ul>
@@ -237,6 +253,15 @@ export function BillingSection({
           onDone={done}
         />
       )}
+      {open?.kind === 'writeOff' && (
+        <WriteOffDialog
+          invoice={open.invoice}
+          onClose={() => {
+            setOpen(null);
+          }}
+          onDone={done}
+        />
+      )}
       {open?.kind === 'refund' && (
         <RefundDialog
           payment={open.payment}
@@ -247,6 +272,70 @@ export function BillingSection({
         />
       )}
     </section>
+  );
+}
+
+/**
+ * Writes off what an invoice still owes, with a reason (docs/TZ.md F-4.3): money already
+ * paid stays paid. For a sale made by mistake or a debt forgiven; recorded in the audit.
+ */
+function WriteOffDialog({
+  invoice,
+  onClose,
+  onDone,
+}: {
+  invoice: InvoiceDto;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const t = useTranslations();
+  const action = useApiAction();
+  const money = useMoney();
+  const [reason, setReason] = useState('');
+
+  function onSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!reason.trim()) {
+      action.fail(t('billing.writeOff.reasonRequired'));
+      return;
+    }
+    action.run(() => api.post(`/invoices/${invoice.id}/void`, { reason: reason.trim() }), onDone);
+  }
+
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      title={t('billing.writeOff.title', { number: invoice.number })}
+      description={t('billing.writeOff.description', {
+        amount: money(invoice.balanceMinor, invoice.currency),
+      })}
+    >
+      <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+        <Field id="write-off-reason" label={t('billing.writeOff.reason')}>
+          <Input
+            id="write-off-reason"
+            value={reason}
+            maxLength={500}
+            autoFocus
+            onChange={(event) => {
+              setReason(event.target.value);
+            }}
+          />
+        </Field>
+        <FormMessage error={action.error} />
+        <FormActions>
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button type="submit" variant="destructive" disabled={action.pending}>
+            {t('billing.writeOff.confirm')}
+          </Button>
+        </FormActions>
+      </form>
+    </Dialog>
   );
 }
 
