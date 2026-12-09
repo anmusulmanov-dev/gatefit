@@ -3,6 +3,7 @@ import type { MemberDto, PlanDto, ProductDto, TelegramLinkCodeDto } from '@gatef
 import request from 'supertest';
 import type { Location, Organization, PrismaClient } from '../src/generated/prisma/client';
 import { TenantDb } from '../src/common/tenancy/tenant-db.service';
+import { NotificationsService } from '../src/modules/notifications/notifications.service';
 import {
   apiAs,
   cookiesFor,
@@ -418,6 +419,67 @@ describe('Telegram bot for members (integration)', () => {
         .expect(204);
       expect(t.sms.lastCode(phone)).toMatch(/^\d{6}$/);
       expect(t.telegram.take(chatId)).toEqual([]);
+    });
+  });
+
+  describe('reminders and receipts', () => {
+    /** Logs a reminder to member A and waits until the queue has sent it. */
+    const remind = async (key: string) => {
+      const sent = await t.app.get(TenantDb).run(orgA.id, (tx) =>
+        t.app.get(NotificationsService).send(tx, orgA.id, {
+          kind: 'expiry_reminder',
+          template: 'expiry_reminder',
+          memberId: memberA.id,
+          to: phone,
+          values: () => ({ name: 'Ali <&>', plan: 'Monthly', date: '30.06.2026', days: '3' }),
+          dedupeKey: `test:${key}`,
+        }),
+      );
+      for (let i = 0; i < 100; i += 1) {
+        const row = await admin.notification.findUniqueOrThrow({ where: { id: sent.id } });
+        if (row.status === 'sent') {
+          return row;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      throw new Error('The reminder was not sent');
+    };
+    const smsTo = () => t.sms.sent.filter((sms) => sms.to === phone);
+
+    beforeEach(() => {
+      t.sms.sent.length = 0;
+      t.telegram.failNext = 0;
+    });
+
+    it('go to the linked chat instead of SMS, and by SMS when Telegram refuses', async () => {
+      // Earlier tests may have left other chats linked to the phone.
+      await admin.telegramMemberLink.updateMany({
+        where: { phone, revokedAt: null },
+        data: { revokedAt: new Date(JUNE_1_NOON) },
+      });
+      const chatId = newChat();
+      await share(chatId, phone);
+      t.telegram.take(chatId);
+
+      const byTelegram = await remind('telegram');
+      expect(byTelegram.channel).toBe('telegram');
+      const [message] = t.telegram.take(chatId);
+      expect(message?.text).toContain('Ali &lt;&amp;&gt;');
+      expect(message?.text).toContain('Monthly');
+      expect(smsTo()).toEqual([]);
+
+      t.telegram.failNext = 1;
+      const fallback = await remind('fallback');
+      expect(fallback.channel).toBe('sms');
+      expect(smsTo()).toHaveLength(1);
+      expect(t.telegram.take(chatId)).toEqual([]);
+
+      // Unlinked since: SMS.
+      await say(chatId, '/stop');
+      t.telegram.take(chatId);
+      const unlinked = await remind('unlinked');
+      expect(unlinked.channel).toBe('sms');
+      expect(smsTo()).toHaveLength(2);
     });
   });
 

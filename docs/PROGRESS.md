@@ -46,7 +46,21 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 | Kunlik davomat hisoboti (F-8.1.2)  | Tayyor (2026-12-09)                         |
 | Tarif, kassa, qarz hisobotlari     | Tayyor (2026-12-09)                         |
 | Egasi uchun Telegram bot (F-8.2.2) | Tayyor (2026-12-09)                         |
-| A'zolar uchun Telegram bot (F-9.5) | PR-A, PR-B tayyor (2026-12-09)              |
+| A'zolar uchun Telegram bot (F-9.5) | tayyor: PR-A, PR-B, PR-C (2026-12-09)       |
+
+## 2026-12-09 — A'zolar uchun Telegram bot, 3-qism: eslatma va cheklar (F-9.5)
+
+Nima qilindi:
+
+- PR-C. `docs/ADR/0018-member-telegram-bot.md` 11-band.
+- `NotificationsService.deliver`: bot ulangan a'zoga xabar Telegram'ga, qolganlarga yoki Telegram rad etganda SMS. `notifications.channel` endi haqiqiy kanalni yozadi, `NotificationDto.channel` `sms` | `telegram`.
+- Migratsiya kerak bo'lmadi (`channel` ustuni bor edi).
+- Test: `test/telegram-member.int-spec.ts` (Telegram, Telegram rad etganda SMS, `/stop` dan keyin SMS).
+
+Qoldi / ma'lum muammolar:
+
+- Chekni yuborish endpointi nomi `POST /payments/:id/receipt/sms` qoldi (moslik uchun), garchi chek Telegram'ga ham ketishi mumkin.
+- Web panelda xabarlar ro'yxati yo'q, kanal faqat API da ko'rinadi.
 
 ## 2026-12-09 — A'zolar uchun Telegram bot, 2-qism: QR va kirish kodi (F-9.5)
 

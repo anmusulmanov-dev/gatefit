@@ -78,10 +78,18 @@ export interface NotificationTemplateDto {
   variables: readonly string[];
 }
 
+/**
+ * How a message went out: by the member's linked Telegram bot when they have one
+ * (docs/ADR/0018-member-telegram-bot.md), otherwise by SMS.
+ */
+export const NOTIFICATION_CHANNELS = ['sms', 'telegram'] as const;
+export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
+
 export interface NotificationDto {
   id: string;
   kind: NotificationKind;
-  channel: 'sms';
+  /** The channel of the last try; `sms` until it is sent. */
+  channel: NotificationChannel;
   memberId: string | null;
   to: string;
   body: string;
