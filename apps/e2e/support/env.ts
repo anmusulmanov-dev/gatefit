@@ -105,5 +105,7 @@ export function webEnv(): Record<string, string> {
     NODE_ENV: 'production',
     API_INTERNAL_URL: `http://localhost:${API_PORT}`,
     NEXT_DIST_DIR: WEB_DIST_DIR,
+    // As in the containers: the page must not depend on the server's own time zone.
+    TZ: 'UTC',
   };
 }

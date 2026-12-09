@@ -34,7 +34,28 @@ test('the desk adds a member, sells a membership and takes the payment in 60 s',
 
   await expect(page.getByText(t('billing.sale.doneTitle'))).toBeVisible();
   expect(Date.now() - started).toBeLessThan(60_000);
+
+  // The payment shows on the location's clock (Tashkent), though the server runs in UTC.
+  await page.getByRole('button', { name: t('common.close'), exact: true }).click();
+  const paidAt = Date.now();
+  const tashkent = [paidAt - 60_000, paidAt].map((at) => clockIn('Asia/Tashkent', at));
+  await expect(
+    page.getByText(new RegExp(`(^|\\D)(${tashkent.join('|')})(\\D|$)`)).first(),
+  ).toBeVisible();
 });
+
+/** A pattern for H:MM in a time zone; the panel may or may not pad the hour. */
+function clockIn(timeZone: string, at: number): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hour: 'numeric',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(at);
+  const hour = Number(parts.find((part) => part.type === 'hour')?.value);
+  const minute = parts.find((part) => part.type === 'minute')?.value ?? '';
+  return `0?${hour}:${minute}`;
+}
 
 function escape(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
