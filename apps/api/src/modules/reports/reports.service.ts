@@ -14,6 +14,7 @@ import {
   type DailyReportQuery,
   ErrorCode,
   daysInMonth,
+  eachDay,
   localDate,
   type MonthlyReportDto,
   type MonthlyReportQuery,
@@ -61,13 +62,22 @@ export class ReportsService {
     const date = query.date ?? localDate(this.clock.now(), zone);
     const from = startOfLocalDay(date, zone);
     const to = startOfLocalDay(addDays(date, 1), zone);
-    const [currency, money, newMembers, visits, expiring] = await Promise.all([
+    const weekAgo = addDays(date, -7);
+    const weekAgoFrom = startOfLocalDay(weekAgo, zone);
+    const weekAgoTo = startOfLocalDay(addDays(weekAgo, 1), zone);
+    const [currency, money, newMembers, visits, expiring, before] = await Promise.all([
       this.organizations.currency(tx, caller.organizationId),
       this.payments.dayTotals(tx, location.id, from, to),
       this.members.countAdded(tx, location.id, from, to),
       this.access.dayVisits(tx, location.id, from, to),
       this.memberships.endingBetween(tx, location.id, date, addDays(date, ENDING_SOON_DAYS)),
+      Promise.all([
+        this.payments.dayTotals(tx, location.id, weekAgoFrom, weekAgoTo),
+        this.members.countAdded(tx, location.id, weekAgoFrom, weekAgoTo),
+        this.access.dayVisits(tx, location.id, weekAgoFrom, weekAgoTo),
+      ]),
     ]);
+    const [beforeMoney, beforeNew, beforeVisits] = before;
     const taken = money.revenue.reduce((sum, line) => sum + BigInt(line.amountMinor), 0n);
     return {
       date,
@@ -79,6 +89,12 @@ export class ReportsService {
       newMembers,
       visits,
       expiring,
+      previous: {
+        date: weekAgo,
+        netMinor: netOf(beforeMoney).toString(),
+        newMembers: beforeNew,
+        entries: beforeVisits.entries,
+      },
     };
   }
 
@@ -101,6 +117,22 @@ export class ReportsService {
     // those whose last day is before today have ended; later ones are not yet due to renew.
     const yesterday = addDays(localDate(this.clock.now(), zone), -1);
     const endedBy = yesterday < lastDay ? yesterday : lastDay;
+    const today = localDate(this.clock.now(), zone);
+    const chartTo = today < lastDay ? today : lastDay;
+    const previousMonth = addDays(firstDay, -1).slice(0, 7);
+    const previousBounds = monthBounds(previousMonth);
+    const previousFrom = startOfLocalDay(previousBounds.firstDay, zone);
+    const [netByDay, entriesByDay, before] = await Promise.all([
+      this.payments.netByDay(tx, location.id, from, to, zone),
+      this.access.entriesByDay(tx, location.id, from, to, zone),
+      Promise.all([
+        this.payments.dayTotals(tx, location.id, previousFrom, from),
+        this.memberships.salesBetween(tx, location.id, previousFrom, from),
+        this.members.countAdded(tx, location.id, previousFrom, from),
+        this.access.dayVisits(tx, location.id, previousFrom, from),
+      ]),
+    ]);
+    const [beforeMoney, beforeSales, beforeNew, beforeVisits] = before;
     const [currency, money, sales, newMembers, visits, ending] = await Promise.all([
       this.organizations.currency(tx, caller.organizationId),
       this.payments.dayTotals(tx, location.id, from, to),
@@ -125,6 +157,21 @@ export class ReportsService {
       newMembers,
       visits,
       ending,
+      byDay:
+        chartTo < firstDay
+          ? []
+          : eachDay(firstDay, chartTo).map((day) => ({
+              date: day,
+              netMinor: (netByDay.get(day) ?? 0n).toString(),
+              entries: entriesByDay.get(day) ?? 0,
+            })),
+      previous: {
+        month: previousMonth,
+        netMinor: netOf(beforeMoney).toString(),
+        newMembers: beforeNew,
+        entries: beforeVisits.entries,
+        sold: beforeSales.reduce((sum, line) => sum + line.count, 0),
+      },
     };
   }
 
@@ -204,11 +251,18 @@ export class ReportsService {
     const to = startOfLocalDay(addDays(date, 1), zone);
     const weekday = isoWeekday(date);
 
-    const [lines, entered, visits, inGym] = await Promise.all([
+    const weekAgo = addDays(date, -7);
+    const [lines, entered, visits, inGym, before] = await Promise.all([
       this.memberships.onDay(tx, location.id, date, to),
       this.access.entriesBetween(tx, location, from, to),
       this.access.dayVisits(tx, location.id, from, to),
       date === today ? this.access.occupancy(tx, caller, location.id) : null,
+      this.access.dayVisits(
+        tx,
+        location.id,
+        startOfLocalDay(weekAgo, zone),
+        startOfLocalDay(addDays(weekAgo, 1), zone),
+      ),
     ]);
     const lineOf = new Map(lines.map((line) => [line.memberId, line]));
     const ids = [...new Set([...lineOf.keys(), ...entered.members.keys()])];
@@ -311,6 +365,7 @@ export class ReportsService {
         (a, b) => b.members - a.members || a.planName.localeCompare(b.planName),
       ),
       byHour: entered.byHour,
+      previous: { date: weekAgo, entries: before.entries, members: before.members },
       came,
       missed,
       longAbsent,
@@ -335,6 +390,12 @@ function isMorning(timeWindows: readonly { from: string; to: string }[]): boolea
 }
 
 /** The first and last day of a `YYYY-MM` month. */
+/** Taken less given back. */
+function netOf(money: { revenue: { amountMinor: string }[]; refundsMinor: string }): bigint {
+  const taken = money.revenue.reduce((sum, line) => sum + BigInt(line.amountMinor), 0n);
+  return taken - BigInt(money.refundsMinor);
+}
+
 function monthBounds(month: string): { firstDay: string; lastDay: string } {
   const days = daysInMonth(Number(month.slice(0, 4)), Number(month.slice(5, 7)));
   return { firstDay: `${month}-01`, lastDay: `${month}-${String(days).padStart(2, '0')}` };

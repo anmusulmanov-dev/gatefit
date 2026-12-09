@@ -316,6 +316,21 @@ describe('Notifications and the daily report (integration)', () => {
         expiring: [],
       });
 
+      // A week later the report compares with this day.
+      const weekLater = (
+        await owner
+          .get(
+            `/reports/daily?locationId=${location.id}&date=${addDays(localDate(new Date(), TZ), 7)}`,
+          )
+          .expect(200)
+      ).body as DailyReportDto;
+      expect(weekLater.previous).toEqual({
+        date: localDate(new Date(), TZ),
+        netMinor: '60000000',
+        newMembers: 2,
+        entries: 2,
+      });
+
       const yesterday = addDays(localDate(new Date(), TZ), -1);
       const before = (
         await owner.get(`/reports/daily?locationId=${location.id}&date=${yesterday}`).expect(200)

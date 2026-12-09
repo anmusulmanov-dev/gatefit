@@ -126,6 +126,8 @@ export interface DailyReportDto {
   visits: { entries: number; members: number; refused: number };
   /** Memberships of this location whose last day is within the next 7 days. */
   expiring: ExpiringMembershipDto[];
+  /** The same weekday a week earlier, for the trend. */
+  previous: { date: string; netMinor: string; newMembers: number; entries: number };
 }
 
 /** Memberships of one plan sold in a month, at the prices they were sold for. */
@@ -152,4 +154,8 @@ export interface MonthlyReportDto {
   visits: { entries: number; members: number; refused: number };
   /** Memberships whose last day falls in the month, and how many of them have a successor. */
   ending: { total: number; renewed: number; notRenewed: ExpiringMembershipDto[] };
+  /** Every day of the month up to today, oldest first (charts). */
+  byDay: { date: string; netMinor: string; entries: number }[];
+  /** The month before, for the trend. */
+  previous: { month: string; netMinor: string; newMembers: number; entries: number; sold: number };
 }

@@ -80,6 +80,8 @@ export interface AttendanceDayDto {
   byPlan: AttendancePlanLineDto[];
   /** Allowed entries by the hour they started, in the location's time; hours 0–23. */
   byHour: { hour: number; entries: number }[];
+  /** The same weekday a week earlier, for the trend. */
+  previous: { date: string; entries: number; members: number };
   /** Everyone who came, by first entry. */
   came: AttendanceDayRowDto[];
   /** Expected, not frozen, did not come (yet, when the day is today). */
@@ -187,6 +189,10 @@ export interface CashReportDto {
   shifts: CashReportShiftDto[];
   /** Sum of the closed shifts' differences. */
   shiftsDifferenceMinor: string;
+  /** Every day of the period, oldest first: taken less given back (charts). */
+  byDay: { date: string; netMinor: string }[];
+  /** The as long period right before, for the trend. */
+  previous: { from: string; to: string; netMinor: string; invoicesPaid: number };
 }
 
 /** How long past its last day to pay a debt is. */

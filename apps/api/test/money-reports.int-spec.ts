@@ -257,6 +257,16 @@ describe('Money reports (integration)', () => {
       averageCheckMinor: '35000000',
       shiftsDifferenceMinor: '-1000000',
     });
+    // Every day of the period for the chart; the money all came on May 1.
+    expect(data.byDay).toHaveLength(10);
+    expect(data.byDay[0]).toEqual({ date: '2027-05-01', netMinor: '65000000' });
+    expect(data.byDay.slice(1).every((day) => day.netMinor === '0')).toBe(true);
+    expect(data.previous).toEqual({
+      from: '2027-04-21',
+      to: '2027-04-30',
+      netMinor: '0',
+      invoicesPaid: 0,
+    });
     expect(data.shifts).toEqual([
       expect.objectContaining({
         status: 'closed',
@@ -272,6 +282,13 @@ describe('Money reports (integration)', () => {
     // This month so far by default; a later day has nothing.
     const later = await get<CashReportDto>(`/reports/cash?locationId=${one.id}&from=2027-05-02`);
     expect(later).toMatchObject({ from: '2027-05-02', to: '2027-05-10', invoicesPaid: 0 });
+    // The trend compares with the nine days before, which hold May 1.
+    expect(later.previous).toEqual({
+      from: '2027-04-23',
+      to: '2027-05-01',
+      netMinor: '65000000',
+      invoicesPaid: 2,
+    });
     expect(later.shifts).toEqual([]);
   });
 

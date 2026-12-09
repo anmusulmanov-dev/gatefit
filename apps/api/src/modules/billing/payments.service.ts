@@ -112,6 +112,32 @@ export class PaymentsService {
   }
 
   /**
+   * Taken less given back at a location, per calendar day in `timezone`, for the report
+   * charts. Days without money are left out.
+   */
+  async netByDay(
+    tx: TenantTransaction,
+    locationId: string,
+    from: Date,
+    to: Date,
+    timezone: string,
+  ): Promise<Map<string, bigint>> {
+    const rows = await tx.$queryRaw<{ day: string; amount: bigint }[]>`
+      SELECT day, SUM(amount)::bigint AS amount FROM (
+        SELECT to_char(created_at AT TIME ZONE ${timezone}, 'YYYY-MM-DD') AS day, amount_minor AS amount
+        FROM payments
+        WHERE location_id = ${locationId}::uuid AND status = 'succeeded'
+          AND created_at >= ${from} AND created_at < ${to}
+        UNION ALL
+        SELECT to_char(created_at AT TIME ZONE ${timezone}, 'YYYY-MM-DD'), -amount_minor
+        FROM refunds
+        WHERE location_id = ${locationId}::uuid AND created_at >= ${from} AND created_at < ${to}
+      ) money
+      GROUP BY day`;
+    return new Map(rows.map((row) => [row.day, row.amount]));
+  }
+
+  /**
    * Payments and refunds at a location between two instants, for the cash report: by method,
    * by what was paid for (the bill's first item; goods for a shop bill), by who took them,
    * and how many bills were paid into.

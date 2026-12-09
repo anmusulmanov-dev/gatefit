@@ -198,6 +198,21 @@ describe('Calendar-month plans and the monthly report (integration)', () => {
     ]);
     // Both March memberships end on the 31st: on the 16th neither has ended yet.
     expect(report.ending).toEqual({ total: 0, renewed: 0, notRenewed: [] });
+
+    // The chart runs to today; its days add up to the month's takings.
+    expect(report.byDay.map((day) => day.date)).toEqual(
+      Array.from({ length: 16 }, (_, i) => `2027-03-${String(i + 1).padStart(2, '0')}`),
+    );
+    const charted = report.byDay.reduce((sum, day) => sum + BigInt(day.netMinor), 0n);
+    expect(charted.toString()).toBe(report.netMinor);
+    expect(report.previous).toMatchObject({ month: '2027-02', sold: 0, newMembers: 0 });
+
+    // Next month has no days yet; its trend compares with March.
+    const april = (
+      await owner.get(`/reports/monthly?locationId=${one.id}&month=2027-04`).expect(200)
+    ).body as MonthlyReportDto;
+    expect(april.byDay).toEqual([]);
+    expect(april.previous).toMatchObject({ month: '2027-03', sold: 4, netMinor: report.netMinor });
   });
 
   it('counts renewals of memberships once they have ended', async () => {

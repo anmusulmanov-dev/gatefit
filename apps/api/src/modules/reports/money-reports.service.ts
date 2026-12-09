@@ -8,6 +8,7 @@ import {
   type DebtReportDto,
   type DebtReportQuery,
   daysBetween,
+  eachDay,
   ErrorCode,
   localDate,
   type PaymentCategory,
@@ -123,10 +124,16 @@ export class MoneyReportsService {
     query: PeriodReportQuery,
   ): Promise<CashReportDto> {
     const { location, firstDay, lastDay, from, to } = await this.period(tx, caller, query);
-    const [currency, totals, shifts] = await Promise.all([
+    const zone = location.timezone;
+    // The as long period right before, for the trend.
+    const previousTo = addDays(firstDay, -1);
+    const previousFrom = addDays(previousTo, -daysBetween(firstDay, lastDay));
+    const [currency, totals, shifts, netByDay, before] = await Promise.all([
       this.organizations.currency(tx, caller.organizationId),
       this.payments.periodTotals(tx, location.id, from, to),
       this.shifts.openedBetween(tx, location.id, from, to),
+      this.payments.netByDay(tx, location.id, from, to, zone),
+      this.payments.periodTotals(tx, location.id, startOfLocalDay(previousFrom, zone), from),
     ]);
     const names = await this.staff.namesByUser(tx, [
       ...new Set([
@@ -190,6 +197,16 @@ export class MoneyReportsService {
       shiftsDifferenceMinor: shifts
         .reduce((sum, shift) => sum + (shift.differenceMinor ?? 0n), 0n)
         .toString(),
+      byDay: eachDay(firstDay, lastDay).map((day) => ({
+        date: day,
+        netMinor: (netByDay.get(day) ?? 0n).toString(),
+      })),
+      previous: {
+        from: previousFrom,
+        to: previousTo,
+        netMinor: (before.taken - before.refunds).toString(),
+        invoicesPaid: before.invoicesPaid,
+      },
     };
   }
 

@@ -389,6 +389,23 @@ export class AccessService {
     return { entries, members: members.length, refused };
   }
 
+  /** Allowed entries at a location per calendar day in `timezone`; days without any left out. */
+  async entriesByDay(
+    tx: TenantTransaction,
+    locationId: string,
+    from: Date,
+    to: Date,
+    timezone: string,
+  ): Promise<Map<string, number>> {
+    const rows = await tx.$queryRaw<{ day: string; entries: bigint }[]>`
+      SELECT to_char(at AT TIME ZONE ${timezone}, 'YYYY-MM-DD') AS day, COUNT(*)::bigint AS entries
+      FROM check_ins
+      WHERE location_id = ${locationId}::uuid AND direction = 'in' AND result = 'allowed'
+        AND at >= ${from} AND at < ${to}
+      GROUP BY 1`;
+    return new Map(rows.map((row) => [row.day, Number(row.entries)]));
+  }
+
   /** Whether a member has come in on any of these memberships. */
   async anyEntryOn(tx: TenantTransaction, membershipIds: readonly string[]): Promise<boolean> {
     if (membershipIds.length === 0) {

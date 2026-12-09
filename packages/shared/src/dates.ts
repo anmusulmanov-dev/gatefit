@@ -54,6 +54,15 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((toUtc(to) - toUtc(from)) / DAY_MS);
 }
 
+/** Every calendar date from `first` to `last`, both included, oldest first. */
+export function eachDay(first: string, last: string): string[] {
+  const days: string[] = [];
+  for (let day = first; day <= last; day = addDays(day, 1)) {
+    days.push(day);
+  }
+  return days;
+}
+
 /** The Monday of the (ISO) week a calendar date falls in. */
 export function weekStart(date: string): string {
   return addDays(date, 1 - isoWeekday(date));

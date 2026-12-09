@@ -228,6 +228,13 @@ describe('Attendance day report (integration)', () => {
     expect(names(data.came)).toEqual(['Farrux']);
     expect(names(data.missed)).toEqual(['Bek', 'Gulnora']);
     expect(data.longAbsent).toEqual([]);
+    // The trend compares with the same weekday a week earlier.
+    expect(data.previous).toEqual({ date: '2027-02-23', entries: 0, members: 0 });
+    expect((await report('2027-03-09')).previous).toEqual({
+      date: '2027-03-02',
+      entries: 1,
+      members: 1,
+    });
   });
 
   it('needs reports.daily and keeps other organizations out', async () => {
