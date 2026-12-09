@@ -2,8 +2,13 @@ import { Global, Injectable, Logger, Module, type OnModuleInit } from '@nestjs/c
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../../config/env';
 
-/** Rows of buttons under a message; pressing one sends its `data` back to the bot. */
-export type InlineKeyboard = { text: string; data: string }[][];
+/**
+ * Rows of buttons under a message. Pressing one sends its `data` back to the bot, or opens
+ * `webApp` (an https page) inside Telegram as a Mini App.
+ */
+export type InlineKeyboard = (
+  { text: string; data: string } | { text: string; webApp: string }
+)[][];
 
 /** Buttons under the message box instead of inline ones. */
 export interface ReplyOptions {
@@ -112,7 +117,11 @@ function replyMarkup(keyboard?: InlineKeyboard, options?: ReplyOptions): object 
     return {
       reply_markup: {
         inline_keyboard: keyboard.map((row) =>
-          row.map((button) => ({ text: button.text, callback_data: button.data })),
+          row.map((button) =>
+            'webApp' in button
+              ? { text: button.text, web_app: { url: button.webApp } }
+              : { text: button.text, callback_data: button.data },
+          ),
         ),
       },
     };

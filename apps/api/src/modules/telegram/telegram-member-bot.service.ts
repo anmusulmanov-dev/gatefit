@@ -10,10 +10,13 @@ import { TenantDb } from '../../common/tenancy/tenant-db.service';
 import { AccessService } from '../access/access.service';
 import { InvoicesService } from '../billing/invoices.service';
 import { PaymentsService } from '../billing/payments.service';
-import { EntitlementsService } from '../entitlements/entitlements.service';
 import { type BotMember, MembersService } from '../members/members.service';
 import { MembershipsService } from '../plans/memberships.service';
+import { ConfigService } from '@nestjs/config';
+import type { Env } from '../../config/env';
+import { OrganizationService } from '../tenancy/organization.service';
 import { localeOf } from './telegram-links.service';
+import { TelegramMemberAccessService } from './telegram-member-access.service';
 import { type MemberLinkRow, TelegramMemberLinksService } from './telegram-member-links.service';
 import { membershipText, paymentsText, purchasesText, visitsText } from './telegram-member-texts';
 import { BotTexts, escapeHtml } from './telegram-texts';
@@ -51,6 +54,8 @@ interface MemberSession {
   link: MemberLinkRow;
   member: BotMember;
   texts: BotTexts;
+  /** The gym's member app inside Telegram, where the QR code is. */
+  miniAppUrl: string;
 }
 
 /** Telegram sends numbers with or without a +; members are stored in E.164. */
@@ -67,18 +72,24 @@ export function normalizePhone(value: string): string {
  */
 @Injectable()
 export class TelegramMemberBotService {
+  private readonly baseDomain: string;
+
   constructor(
     @Inject(TELEGRAM_PROVIDER) private readonly telegram: TelegramProvider,
     private readonly prisma: PrismaService,
     private readonly tenantDb: TenantDb,
     private readonly links: TelegramMemberLinksService,
-    private readonly entitlements: EntitlementsService,
     private readonly members: MembersService,
     private readonly memberships: MembershipsService,
     private readonly payments: PaymentsService,
     private readonly invoices: InvoicesService,
     private readonly access: AccessService,
-  ) {}
+    private readonly organizations: OrganizationService,
+    private readonly telegramMembers: TelegramMemberAccessService,
+    config: ConfigService<Env, true>,
+  ) {
+    this.baseDomain = config.get('APP_BASE_DOMAIN', { infer: true });
+  }
 
   /** True when the chat is linked as a member in some gym. */
   async isLinked(chatId: bigint): Promise<boolean> {
@@ -238,7 +249,9 @@ export class TelegramMemberBotService {
         await this.links.revoke(tx, link.id);
         return [{ text: texts.t.member.phoneChanged, options: this.shareButton(texts) }];
       }
-      return build({ gym: current, gyms, link, member, texts }, tx);
+      const { slug } = await this.organizations.get(tx, current.organizationId);
+      const miniAppUrl = `https://${slug}-my.${this.baseDomain}/telegram`;
+      return build({ gym: current, gyms, link, member, texts, miniAppUrl }, tx);
     });
     for (const reply of replies) {
       await this.send(chatId, reply);
@@ -249,6 +262,7 @@ export class TelegramMemberBotService {
     const { texts, member } = session;
     const b = texts.t.member.buttons;
     const keyboard: InlineKeyboard = [
+      [{ text: b.qr, webApp: session.miniAppUrl }],
       [
         { text: b.membership, data: 'm:ms' },
         { text: b.visits, data: 'm:v' },
@@ -325,9 +339,8 @@ export class TelegramMemberBotService {
     await this.tenantDb.run(organizationId, (tx) => this.links.setSelected(tx, chatId, true));
   }
 
-  private async hasModule(tx: TenantTransaction, organizationId: string): Promise<boolean> {
-    const entitlements = await this.entitlements.forOrganization(tx, organizationId);
-    return entitlements?.modules.includes('member_telegram') ?? false;
+  private hasModule(tx: TenantTransaction, organizationId: string): Promise<boolean> {
+    return this.telegramMembers.hasModule(tx, organizationId);
   }
 
   private shareButton(texts: BotTexts): ReplyOptions {

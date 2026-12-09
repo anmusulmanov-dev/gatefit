@@ -7,6 +7,8 @@ import {
   otpRequestSchema,
   type OtpVerifyInput,
   otpVerifySchema,
+  type TelegramSignInInput,
+  telegramSignInSchema,
   type SessionAudience,
   type StaffLoginInput,
   staffLoginSchema,
@@ -41,6 +43,7 @@ import {
 } from './auth.cookies';
 import { AnyAuthenticated, Public } from './auth.decorators';
 import { organizationRequired, unauthorized } from './auth.errors';
+import { TelegramSignInService } from './telegram-sign-in.service';
 import { OtpService } from './otp.service';
 import { type ClientMeta, SessionService } from './session.service';
 import { StaffAuthService } from './staff-auth.service';
@@ -66,6 +69,7 @@ export class AuthController {
   constructor(
     private readonly staffAuth: StaffAuthService,
     private readonly otp: OtpService,
+    private readonly telegramSignIn: TelegramSignInService,
     private readonly sessions: SessionService,
     private readonly tokens: TokenService,
     private readonly tenantDb: TenantDb,
@@ -191,6 +195,22 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<void> {
     const tokens = await this.otp.verify(requireTenant(req), body, clientMeta(req));
+    this.setCookies(res, 'member', tokens);
+  }
+
+  @Post('telegram')
+  @Public()
+  @AuthRateLimit()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Member sign-in inside Telegram, with the Mini App launch data' })
+  @ApiBody(zodBody(telegramSignInSchema))
+  @ApiNoContentResponse({ description: 'Signed in; session cookies set' })
+  async signInWithTelegram(
+    @Body(new ZodPipe(telegramSignInSchema)) body: TelegramSignInInput,
+    @Req() req: AppRequest,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const tokens = await this.telegramSignIn.signIn(requireTenant(req), body, clientMeta(req));
     this.setCookies(res, 'member', tokens);
   }
 

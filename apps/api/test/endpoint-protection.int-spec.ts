@@ -109,6 +109,7 @@ describe('Endpoint protection coverage', () => {
       'POST AuthController.refresh',
       'POST AuthController.requestOtp',
       'POST AuthController.setPassword',
+      'POST AuthController.signInWithTelegram',
       'POST AuthController.verifyOtp',
       'POST PlatformAuthController.beginTotpSetup',
       'POST PlatformAuthController.confirmTotpSetup',

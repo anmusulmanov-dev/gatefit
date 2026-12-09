@@ -10,7 +10,7 @@ import { TelegramBotService } from './telegram-bot.service';
 import { TelegramDigestJob } from './telegram-digest.job';
 import { TelegramLinksService } from './telegram-links.service';
 import { TelegramMemberBotService } from './telegram-member-bot.service';
-import { TelegramMemberLinksService } from './telegram-member-links.service';
+import { TelegramMembersModule } from './telegram-members.module';
 import { TelegramLinkController, TelegramWebhookController } from './telegram.controller';
 
 /** The owner Telegram bot (docs/ADR/0017-telegram-bot.md). */
@@ -23,13 +23,13 @@ import { TelegramLinkController, TelegramWebhookController } from './telegram.co
     PlansModule,
     BillingModule,
     AccessModule,
+    TelegramMembersModule,
   ],
   controllers: [TelegramWebhookController, TelegramLinkController],
   providers: [
     TelegramLinksService,
     TelegramBotService,
     TelegramDigestJob,
-    TelegramMemberLinksService,
     TelegramMemberBotService,
   ],
   exports: [TelegramDigestJob],

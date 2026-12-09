@@ -2,6 +2,14 @@ import { ErrorCode } from '@gatefit/shared';
 import { HttpStatus } from '@nestjs/common';
 import { AppException } from '../../common/errors/app.exception';
 
+// One answer for a bad signature, stale data and a chat that is not linked.
+export const telegramSignInFailed = () =>
+  new AppException(
+    ErrorCode.TELEGRAM_SIGN_IN_FAILED,
+    'Telegram sign-in failed',
+    HttpStatus.UNAUTHORIZED,
+  );
+
 export const unauthorized = (message = 'Authentication required') =>
   new AppException(ErrorCode.UNAUTHORIZED, message, HttpStatus.UNAUTHORIZED);
 

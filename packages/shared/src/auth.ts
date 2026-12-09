@@ -32,6 +32,13 @@ export interface MemberDeskCodeDto {
   expiresAt: string;
 }
 
+/**
+ * Member sign-in inside Telegram (docs/ADR/0018-member-telegram-bot.md): the launch data
+ * Telegram gives the member app when the bot opens it, signed with the bot's token.
+ */
+export const telegramSignInSchema = z.object({ initData: z.string().min(1).max(4096) });
+export type TelegramSignInInput = z.infer<typeof telegramSignInSchema>;
+
 export const otpVerifySchema = z.object({ phone: phoneSchema, code: sixDigitCode });
 export type OtpVerifyInput = z.infer<typeof otpVerifySchema>;
 

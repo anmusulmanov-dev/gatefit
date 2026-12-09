@@ -50,10 +50,10 @@
     "totpSecret": "Key",
     "totpOpenApp": "Open in the authenticator app on this device",
     "memberTitle": "Sign in with your phone number",
-    "memberIntro": "We will text you a one-time code.",
+    "memberIntro": "We will send you a one-time code: by SMS, or in Telegram if you connected the bot.",
     "sendCode": "Send code",
     "codeSentTo": "We sent a code to {phone}.",
-    "smsCode": "SMS code",
+    "smsCode": "Code",
     "resendCode": "Send the code again",
     "changePhone": "Change number",
     "newPasswordTitle": "Set a new password",
@@ -72,6 +72,7 @@
     "INVALID_CREDENTIALS": "Wrong phone number or password.",
     "INVALID_TOTP": "Wrong code. Enter the new code from the app.",
     "INVALID_OTP": "Wrong code.",
+    "TELEGRAM_SIGN_IN_FAILED": "Could not sign in through Telegram. Open the bot again or send it your number again.",
     "OTP_EXPIRED": "The code has expired. Request a new one.",
     "OTP_ATTEMPTS_EXCEEDED": "Too many wrong attempts. Request a new code.",
     "ORGANIZATION_NOT_FOUND": "Organization not found. Check the address.",
@@ -197,6 +198,11 @@
       "phone": "Phone",
       "location": "Home location",
       "changeHint": "To change your details, ask at the front desk."
+    },
+    "telegram": {
+      "signingIn": "Signing in through Telegram…",
+      "notInTelegram": "This page opens inside Telegram: press \"My QR code\" in the bot.",
+      "withPhone": "Sign in with your phone number"
     }
   },
   "nav": {
@@ -1513,6 +1519,7 @@
       "menu": "<b>{gym}</b> · {name}\nWhat would you like to see?",
       "chooseGym": "Choose a gym:",
       "buttons": {
+        "qr": "📱 My QR code",
         "membership": "My membership",
         "visits": "My visits",
         "payments": "My payments",
@@ -1556,7 +1563,8 @@
         "owed": " (unpaid {amount})",
         "item": "  • {name} × {quantity} — {amount}",
         "none": "No purchases."
-      }
+      },
+      "code": "Gatefit sign-in code: <b>{code}</b>\nDo not tell it to anyone."
     }
   },
   "telegramSettings": {

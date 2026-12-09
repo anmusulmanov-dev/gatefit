@@ -62,6 +62,15 @@ export class TelegramMemberLinksService {
     });
   }
 
+  /** The active link of a member's phone here (the latest, if several chats). */
+  async findByPhone(tx: TenantTransaction, phone: string): Promise<MemberLinkRow | null> {
+    return tx.telegramMemberLink.findFirst({
+      where: { phone, ...active },
+      select: memberLinkSelect,
+      orderBy: { linkedAt: 'desc' },
+    });
+  }
+
   /** Marks this organization as the chat's gym, or not. */
   async setSelected(tx: TenantTransaction, chatId: bigint, selected: boolean): Promise<void> {
     await tx.telegramMemberLink.updateMany({ where: { chatId, ...active }, data: { selected } });

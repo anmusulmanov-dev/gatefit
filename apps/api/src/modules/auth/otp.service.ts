@@ -18,9 +18,11 @@ import type { ResolvedTenant } from '../../common/http/app-request';
 import { uuidv7 } from '../../common/ids/uuid-v7';
 import { RateLimiter } from '../../common/rate-limit/rate-limiter.service';
 import { SMS_PROVIDER, type SmsProvider } from '../../common/sms/sms.provider';
+import { TELEGRAM_PROVIDER, type TelegramProvider } from '../../common/telegram/telegram.provider';
 import { TenantDb } from '../../common/tenancy/tenant-db.service';
 import { MemberAccountsService } from '../members/member-accounts.service';
 import { MembersService } from '../members/members.service';
+import { TelegramMemberAccessService } from '../telegram/telegram-member-access.service';
 import {
   DESK_OTP_TTL_SECONDS,
   OTP_MAX_ATTEMPTS,
@@ -48,6 +50,8 @@ export class OtpService {
     private readonly members: MembersService,
     private readonly audit: AuditService,
     @Inject(SMS_PROVIDER) private readonly sms: SmsProvider,
+    @Inject(TELEGRAM_PROVIDER) private readonly telegram: TelegramProvider,
+    private readonly telegramMembers: TelegramMemberAccessService,
   ) {}
 
   /**
@@ -59,19 +63,37 @@ export class OtpService {
 
     const code = randomInt(0, 1_000_000).toString().padStart(6, '0');
 
-    const isMember = await this.tenantDb.run(tenant.id, async (tx) => {
+    const target = await this.tenantDb.run(tenant.id, async (tx) => {
       if (!(await this.memberAccounts.findByPhone(tx, input.phone))) {
-        return false;
+        return null;
       }
       await this.replaceCode(tx, tenant.id, input.phone, code, OTP_TTL_SECONDS);
-      return true;
+      // A member who linked the Telegram bot gets the code there: it costs nothing.
+      return { telegram: await this.telegramMembers.chatOfPhone(tx, tenant.id, input.phone) };
     });
-    if (!isMember) {
+    if (!target) {
       return;
     }
 
+    if (target.telegram && (await this.sendByTelegram(target.telegram, code))) {
+      return;
+    }
     const template = messages[resolveLocale(tenant.locale)].sms.otp;
     await this.sms.send(input.phone, template.replace('{code}', code));
+  }
+
+  /** True when Telegram took the message; otherwise the caller falls back to SMS. */
+  private async sendByTelegram(
+    chat: { chatId: bigint; locale: string },
+    code: string,
+  ): Promise<boolean> {
+    const template = messages[resolveLocale(chat.locale)].telegram.member.code;
+    try {
+      await this.telegram.sendMessage(chat.chatId.toString(), template.replace('{code}', code));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /**

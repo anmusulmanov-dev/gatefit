@@ -138,7 +138,9 @@ describe('Telegram bot (integration)', () => {
     const [greeting, menu] = t.telegram.take(chatId);
     expect(greeting?.text).toContain('Botgym');
     expect(menu?.text).toContain('One');
-    expect(menu?.keyboard?.flat().map((button) => button.data)).toEqual(
+    expect(
+      menu?.keyboard?.flat().map((button) => ('data' in button ? button.data : button.webApp)),
+    ).toEqual(
       expect.arrayContaining(['r:attendance', 'r:plans', 'r:cash', 'r:debts', 'r:all', 'dg']),
     );
     expect((await api.get('/telegram/link').expect(200)).body).toMatchObject({
