@@ -5,9 +5,22 @@ import type { Env } from '../../config/env';
 /** Rows of buttons under a message; pressing one sends its `data` back to the bot. */
 export type InlineKeyboard = { text: string; data: string }[][];
 
+/** Buttons under the message box instead of inline ones. */
+export interface ReplyOptions {
+  /** One button that sends the user's own phone number to the bot, with this label. */
+  requestContact?: string;
+  /** Takes such buttons away again. */
+  removeKeyboard?: boolean;
+}
+
 /** Port for the owner bot's Telegram side. Drivers: console (development) and the Bot API. */
 export interface TelegramProvider {
-  sendMessage(chatId: string, html: string, keyboard?: InlineKeyboard): Promise<void>;
+  sendMessage(
+    chatId: string,
+    html: string,
+    keyboard?: InlineKeyboard,
+    options?: ReplyOptions,
+  ): Promise<void>;
   /** Stops the button's spinner in the chat. */
   answerCallback(callbackId: string): Promise<void>;
 }
@@ -17,10 +30,16 @@ export const TELEGRAM_PROVIDER = Symbol('TELEGRAM_PROVIDER');
 /** Development driver: prints messages instead of sending them. */
 @Injectable()
 export class ConsoleTelegramProvider implements TelegramProvider {
-  sendMessage(chatId: string, html: string, keyboard?: InlineKeyboard): Promise<void> {
-    const buttons = keyboard
+  sendMessage(
+    chatId: string,
+    html: string,
+    keyboard?: InlineKeyboard,
+    options?: ReplyOptions,
+  ): Promise<void> {
+    const inline = keyboard
       ? `\n  [${keyboard.map((row) => row.map((button) => button.text).join(' | ')).join('] [')}]`
       : '';
+    const buttons = options?.requestContact ? `${inline}\n  <${options.requestContact}>` : inline;
     process.stdout.write(`[telegram:console] to ${chatId}:\n${html}${buttons}\n`);
     return Promise.resolve();
   }
@@ -37,21 +56,18 @@ export class BotApiTelegramProvider implements TelegramProvider {
     private readonly fetchFn: typeof fetch = fetch,
   ) {}
 
-  async sendMessage(chatId: string, html: string, keyboard?: InlineKeyboard): Promise<void> {
+  async sendMessage(
+    chatId: string,
+    html: string,
+    keyboard?: InlineKeyboard,
+    options?: ReplyOptions,
+  ): Promise<void> {
     await this.call('sendMessage', {
       chat_id: chatId,
       text: html,
       parse_mode: 'HTML',
       link_preview_options: { is_disabled: true },
-      ...(keyboard
-        ? {
-            reply_markup: {
-              inline_keyboard: keyboard.map((row) =>
-                row.map((button) => ({ text: button.text, callback_data: button.data })),
-              ),
-            },
-          }
-        : {}),
+      ...replyMarkup(keyboard, options),
     });
   }
 
@@ -89,6 +105,28 @@ export class BotApiTelegramProvider implements TelegramProvider {
       );
     }
   }
+}
+
+function replyMarkup(keyboard?: InlineKeyboard, options?: ReplyOptions): object {
+  if (keyboard) {
+    return {
+      reply_markup: {
+        inline_keyboard: keyboard.map((row) =>
+          row.map((button) => ({ text: button.text, callback_data: button.data })),
+        ),
+      },
+    };
+  }
+  if (options?.requestContact) {
+    return {
+      reply_markup: {
+        keyboard: [[{ text: options.requestContact, request_contact: true }]],
+        resize_keyboard: true,
+        one_time_keyboard: true,
+      },
+    };
+  }
+  return options?.removeKeyboard ? { reply_markup: { remove_keyboard: true } } : {};
 }
 
 /** Registers the webhook with Telegram at start, when a public URL is configured. */

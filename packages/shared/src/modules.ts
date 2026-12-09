@@ -19,6 +19,7 @@ export const SAAS_MODULES = [
   'personal_training',
   'crm',
   'reports_extended',
+  'member_telegram',
   // Pro
   'turnstile',
   'network_membership',
@@ -48,6 +49,7 @@ const STANDARD: SaasModule[] = [
   'personal_training',
   'crm',
   'reports_extended',
+  'member_telegram',
 ];
 const PRO: SaasModule[] = [...STANDARD, 'turnstile', 'network_membership', 'api_webhooks'];
 

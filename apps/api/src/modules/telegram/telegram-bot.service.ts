@@ -15,6 +15,7 @@ import { EntitlementsService } from '../entitlements/entitlements.service';
 import { MoneyReportsService } from '../reports/money-reports.service';
 import { ReportsService } from '../reports/reports.service';
 import { StaffAccessService } from '../staff/staff-access.service';
+import { type TelegramContact, TelegramMemberBotService } from './telegram-member-bot.service';
 import { OrganizationService } from '../tenancy/organization.service';
 import { type LinkRow, hashCode, localeOf, TelegramLinksService } from './telegram-links.service';
 import {
@@ -39,7 +40,12 @@ const REPORT_PERMISSION: Record<BotReport, Permission> = {
 
 /** The parts of a Telegram update the bot reads; everything else is ignored. */
 export interface TelegramUpdate {
-  message?: { chat: { id: number; type: string }; from?: TelegramUser; text?: string };
+  message?: {
+    chat: { id: number; type: string };
+    from?: TelegramUser;
+    text?: string;
+    contact?: TelegramContact;
+  };
   callback_query?: {
     id: string;
     data?: string;
@@ -49,6 +55,7 @@ export interface TelegramUpdate {
 }
 
 interface TelegramUser {
+  id?: number;
   /** The language of the user's Telegram app: speaks to a chat not linked yet. */
   language_code?: string;
 }
@@ -93,6 +100,7 @@ export class TelegramBotService {
     private readonly entitlements: EntitlementsService,
     private readonly reports: ReportsService,
     private readonly moneyReports: MoneyReportsService,
+    private readonly memberBot: TelegramMemberBotService,
   ) {}
 
   /** Handles one update. Never throws: Telegram would only send it again. */
@@ -105,12 +113,15 @@ export class TelegramBotService {
         if (chat?.type === 'private' && query.data) {
           await this.onButton(BigInt(chat.id), query.data, strangerTexts(query.from));
         }
-      } else if (update.message?.chat.type === 'private' && update.message.text) {
-        await this.onText(
-          BigInt(update.message.chat.id),
-          update.message.text.trim(),
-          strangerTexts(update.message.from),
-        );
+      } else if (update.message?.chat.type === 'private') {
+        const message = update.message;
+        const chatId = BigInt(message.chat.id);
+        const stranger = strangerTexts(message.from);
+        if (message.contact) {
+          await this.onContact(chatId, message.contact, message.from?.id, stranger);
+        } else if (message.text) {
+          await this.onText(chatId, message.text.trim(), stranger);
+        }
       }
     } catch (error) {
       this.logger.error(`Update failed: ${(error as Error).message}`);
@@ -124,18 +135,37 @@ export class TelegramBotService {
     if (command === '/start' && argument) {
       return this.onStartCode(chatId, argument, stranger);
     }
-    if (command === '/stop') {
-      return this.onStop(chatId, stranger);
-    }
     const organizationId = await this.organizationOfChat(chatId);
+    if (command === '/stop') {
+      return organizationId
+        ? this.onStop(chatId, stranger)
+        : this.memberBot.onStop(chatId, stranger);
+    }
     if (!organizationId) {
-      return this.send(chatId, { text: stranger.t.help });
+      // A member's chat, or one linked to nobody yet.
+      return (await this.memberBot.isLinked(chatId))
+        ? this.memberBot.onText(chatId, stranger)
+        : this.memberBot.sendHelp(chatId, stranger);
     }
     await this.reply(chatId, organizationId, (session) => this.menu(session));
   }
 
-  private async onStartCode(chatId: bigint, code: string, stranger: BotTexts): Promise<void> {
+  /** A shared phone number: links a member's chat. A staff chat stays a staff chat. */
+  private async onContact(
+    chatId: bigint,
+    contact: TelegramContact,
+    fromId: number | undefined,
+    stranger: BotTexts,
+  ): Promise<void> {
     if (await this.organizationOfChat(chatId)) {
+      return this.send(chatId, { text: stranger.t.member.staffChat });
+    }
+    await this.memberBot.onContact(chatId, contact, fromId, stranger);
+  }
+
+  private async onStartCode(chatId: bigint, code: string, stranger: BotTexts): Promise<void> {
+    // A chat is either a staff member's or a member's, never both.
+    if ((await this.organizationOfChat(chatId)) || (await this.memberBot.isLinked(chatId))) {
       return this.send(chatId, { text: stranger.t.alreadyLinked });
     }
     const codeHash = hashCode(code);
@@ -185,7 +215,9 @@ export class TelegramBotService {
   private async onButton(chatId: bigint, data: string, stranger: BotTexts): Promise<void> {
     const organizationId = await this.organizationOfChat(chatId);
     if (!organizationId) {
-      return this.send(chatId, { text: stranger.t.help });
+      return data.startsWith('m:')
+        ? this.memberBot.onButton(chatId, data, stranger)
+        : this.onText(chatId, '', stranger);
     }
     const [action = '', value] = data.split(':', 2);
     switch (action) {

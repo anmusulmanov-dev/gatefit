@@ -22,10 +22,25 @@ export function escapeHtml(value: string): string {
 export class BotTexts {
   readonly t;
   private readonly methods;
+  private readonly statuses;
+  private readonly weekdays;
 
   constructor(readonly locale: TelegramLocale) {
     this.t = messages[locale].telegram;
     this.methods = messages[locale].billing.methods;
+    this.statuses = messages[locale].memberships.status;
+    this.weekdays = messages[locale].plans.weekdays;
+  }
+
+  membershipStatus(status: string): string {
+    const names: Partial<Record<string, string>> = this.statuses;
+    return names[status] ?? status;
+  }
+
+  /** ISO weekday 1-7, short. */
+  weekday(day: number): string {
+    const names: Partial<Record<string, string>> = this.weekdays;
+    return names[String(day)] ?? String(day);
   }
 
   fill(template: string, values: Record<string, string | number> = {}): string {

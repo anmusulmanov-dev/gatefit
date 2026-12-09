@@ -526,6 +526,7 @@
     "personal_training": "Personal training",
     "crm": "CRM",
     "reports_extended": "Extended reports",
+    "member_telegram": "Telegram bot for members",
     "turnstile": "Turnstile",
     "network_membership": "Network membership",
     "api_webhooks": "API and webhooks",
@@ -1434,7 +1435,7 @@
     }
   },
   "telegram": {
-    "help": "Hello! This is the Gatefit bot: your gym's reports are here.\nTo connect it, open <b>Settings → Telegram</b> in the panel and press \"Connect the bot\".",
+    "help": "Hello! This is the Gatefit bot.\n• If you are a gym member, press \"Send my phone number\" below.\n• If you work at a gym, open <b>Settings → Telegram</b> in the panel and press \"Connect the bot\".",
     "linked": "The bot is connected: <b>{organization}</b>. Choose a report.",
     "codeInvalid": "The link has expired or was already used. Get a new one in the panel.",
     "alreadyLinked": "This chat is already connected to another account. Send /stop first.",
@@ -1499,6 +1500,63 @@
       "member": "{name} · {phone} · {amount} · {days} days",
       "dueSoon": "Due within 7 days: {count}",
       "none": "Nobody owes anything."
+    },
+    "member": {
+      "shareButton": "📱 Send my phone number",
+      "shareOwn": "Please send your own number with the button below.",
+      "notFound": "No gym has a member with this number. Ask the front desk whether your number is recorded correctly.",
+      "notInPlan": "Your gym has not switched on the member bot yet.",
+      "linked": "The bot is connected: {gyms}.",
+      "staffChat": "This chat is connected as gym staff. Send /stop first to connect as a member.",
+      "phoneChanged": "Your phone number at the gym has changed. Send your number to connect again.",
+      "unlinked": "The bot is disconnected. Send your number to connect again.",
+      "menu": "<b>{gym}</b> · {name}\nWhat would you like to see?",
+      "chooseGym": "Choose a gym:",
+      "buttons": {
+        "membership": "My membership",
+        "visits": "My visits",
+        "payments": "My payments",
+        "purchases": "My purchases",
+        "all": "Everything",
+        "gym": "Gym: {name}",
+        "menu": "Menu"
+      },
+      "membership": {
+        "title": "<b>My membership</b>",
+        "none": "No membership in force.",
+        "lastEnded": "The last one: {plan}, ended on {date}.",
+        "plan": "<b>{plan}</b> · {status}",
+        "location": "Location: {name}",
+        "period": "Valid: {from} – {to}",
+        "daysLeft": "{days} days left",
+        "visitsLeft": "Visits left: {left} of {limit}",
+        "weekly": "This week: {used} of {limit}",
+        "trainingDays": "Training days: {days}",
+        "allowedDays": "Entry days: {days}",
+        "hours": "Entry hours: {hours}"
+      },
+      "visits": {
+        "title": "<b>My visits</b>",
+        "counts": "This month: {month}, this week: {week}",
+        "recent": "Latest visits:",
+        "line": "{date} {time} · {location}",
+        "none": "No visits yet."
+      },
+      "payments": {
+        "title": "<b>My payments</b>",
+        "owed": "You owe: <b>{amount}</b>",
+        "noDebt": "You owe nothing.",
+        "line": "{date} · {amount} · {method} · №{number}",
+        "refunded": " (refunded {amount})",
+        "none": "No payments."
+      },
+      "purchases": {
+        "title": "<b>My purchases</b>",
+        "line": "{date} · {amount} · №{number}",
+        "owed": " (unpaid {amount})",
+        "item": "  • {name} × {quantity} — {amount}",
+        "none": "No purchases."
+      }
     }
   },
   "telegramSettings": {

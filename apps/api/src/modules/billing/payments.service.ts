@@ -195,7 +195,15 @@ export class PaymentsService {
     userId: string,
     query: PageQuery,
   ): Promise<MemberPaymentsDto> {
-    const memberId = await this.members.requireMemberIdOfUser(tx, userId);
+    return this.listOfMember(tx, await this.members.requireMemberIdOfUser(tx, userId), query);
+  }
+
+  /** A member's payments, newest first, and what they owe: the member app and the bot. */
+  async listOfMember(
+    tx: TenantTransaction,
+    memberId: string,
+    query: PageQuery,
+  ): Promise<MemberPaymentsDto> {
     const page = pageArgs(query, 'desc');
     const [rows, unpaid] = await Promise.all([
       tx.payment.findMany({

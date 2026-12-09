@@ -46,6 +46,25 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 | Kunlik davomat hisoboti (F-8.1.2)  | Tayyor (2026-12-09)                         |
 | Tarif, kassa, qarz hisobotlari     | Tayyor (2026-12-09)                         |
 | Egasi uchun Telegram bot (F-8.2.2) | Tayyor (2026-12-09)                         |
+| A'zolar uchun Telegram bot (F-9.5) | PR-A tayyor (2026-12-09)                    |
+
+## 2026-12-09 — A'zolar uchun Telegram bot, 1-qism (F-9.5)
+
+Nima qilindi:
+
+- 3 PR rejasining 1-qismi (PR-A). Qarorlar: `docs/ADR/0018-member-telegram-bot.md`.
+- Yangi modul `member_telegram` (Standard va Pro tariflarida standart). Mavjud tariflarga u o'zi qo'shilmaydi: super-admin panelida tarifga belgilash kerak.
+- Jadval `telegram_member_links` (RLS, chat va tashkilot bo'yicha unique, chat bo'yicha bitta "tanlangan" zal) va ikki SECURITY DEFINER funksiya.
+- Bot: "Telefon raqamni yuborish" tugmasi (faqat o'z raqami), menyu: abonementim, tashriflarim, to'lovlarim, xaridlarim, hammasi, zalni almashtirish; `/stop`. Xodim va a'zo chatlari ajratilgan.
+- Yangi servis metodlari: `MembersService.findByPhone` / `findForBot`, `MembershipsService.listOfMember`, `PaymentsService.listOfMember` (a'zo ilovasi endi ular orqali), `InvoicesService.purchasesOfMember`, `AccessService.memberVisits`. `MembershipDto` ga `trainingDays` qo'shildi.
+- Telegram adapterida telefon so'rash va olib tashlash tugmalari (`ReplyOptions`).
+- Tuzatildi: `invoices.service.ts` da PR2 dan qolgan noto'g'ri joydagi izoh.
+- Testlar: `test/telegram-member.int-spec.ts` (RLS bilan), `telegram-member-texts.spec.ts`.
+
+Qoldi:
+
+- PR-B: QR kod (Telegram Mini App) va Telegram orqali kirish kodi. PR-C: eslatma va cheklar Telegram'da, SMS zaxira.
+- Oila a'zolari bitta raqamni ishlatsa, raqam egasi o'sha raqamli a'zo yozuvini ko'radi (raqam zalda bitta a'zoga tegishli).
 
 ## 2026-12-09 — Egasi uchun Telegram bot (F-8.2.2)
 

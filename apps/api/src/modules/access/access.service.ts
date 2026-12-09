@@ -65,6 +65,14 @@ type CheckInRow = Pick<
  * the reception desk's checks, entries by hand, the journal and who is inside. Owns the
  * check_ins table; members and memberships are reached through their services.
  */
+/** A member's own visits, as the Telegram bot shows them. */
+export interface MemberVisits {
+  recent: { at: string; location: string; timezone: string }[];
+  thisMonth: number;
+  thisWeek: number;
+  thisWeekByMembership: Map<string, number>;
+}
+
 @Injectable()
 export class AccessService {
   constructor(
@@ -590,6 +598,51 @@ export class AccessService {
       days.set(row.member_id, list);
     }
     return days;
+  }
+
+  /**
+   * A member's own visits, for the Telegram bot: the latest entries (any location), how many
+   * since the start of the month and of the week in the time zone given, and this week's
+   * entries per membership (for weekly limits).
+   */
+  async memberVisits(
+    tx: TenantTransaction,
+    memberId: string,
+    timezone: string,
+    limit: number,
+  ): Promise<MemberVisits> {
+    const today = localDate(this.clock.now(), timezone);
+    const monthStart = startOfLocalDay(`${today.slice(0, 7)}-01`, timezone);
+    const thisWeek = startOfLocalDay(weekStart(today), timezone);
+    const allowed = { memberId, result: 'allowed', direction: 'in' } as const;
+    const [recent, month, week] = await Promise.all([
+      tx.checkIn.findMany({
+        where: allowed,
+        orderBy: { at: 'desc' },
+        take: limit,
+        select: { at: true, location: { select: { name: true, timezone: true } } },
+      }),
+      tx.checkIn.count({ where: { ...allowed, at: { gte: monthStart } } }),
+      tx.checkIn.groupBy({
+        by: ['membershipId'],
+        where: { ...allowed, at: { gte: thisWeek } },
+        _count: { _all: true },
+      }),
+    ]);
+    return {
+      recent: recent.map((row) => ({
+        at: row.at.toISOString(),
+        location: row.location.name,
+        timezone: row.location.timezone,
+      })),
+      thisMonth: month,
+      thisWeek: week.reduce((sum, row) => sum + row._count._all, 0),
+      thisWeekByMembership: new Map(
+        week.flatMap((row): [string, number][] =>
+          row.membershipId ? [[row.membershipId, row._count._all]] : [],
+        ),
+      ),
+    };
   }
 
   /**

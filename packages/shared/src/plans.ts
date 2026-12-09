@@ -300,6 +300,8 @@ export interface MembershipDto {
   priceMinor: string;
   currency: string;
   restrictions: PlanRestrictions;
+  /** ISO weekdays the member is expected on; empty: any day. Never refuses entry. */
+  trainingDays: number[];
   freeze: PlanFreeze & { daysUsed: number; timesUsed: number };
   freezes: MembershipFreezeDto[];
   cancelledAt: string | null;

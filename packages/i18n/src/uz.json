@@ -526,6 +526,7 @@
     "personal_training": "Shaxsiy mashg'ulotlar",
     "crm": "CRM",
     "reports_extended": "Kengaytirilgan hisobotlar",
+    "member_telegram": "A'zolar uchun Telegram bot",
     "turnstile": "Turniket",
     "network_membership": "Tarmoq abonementi",
     "api_webhooks": "API va vebhuklar",
@@ -1434,7 +1435,7 @@
     }
   },
   "telegram": {
-    "help": "Salom! Bu Gatefit boti: zalingiz hisobotlari shu yerda.\nUlash uchun panelda <b>Sozlamalar → Telegram</b> bo'limida \"Botni ulash\" tugmasini bosing.",
+    "help": "Salom! Bu Gatefit boti.\n• Zal a'zosi bo'lsangiz, pastdagi «Telefon raqamni yuborish» tugmasini bosing.\n• Zal xodimi bo'lsangiz, panelda <b>Sozlamalar → Telegram</b> bo'limida \"Botni ulash\" tugmasini bosing.",
     "linked": "Bot ulandi: <b>{organization}</b>. Hisobotni tanlang.",
     "codeInvalid": "Havola eskirgan yoki ishlatilgan. Panelda yangisini oling.",
     "alreadyLinked": "Bu chat allaqachon boshqa hisobga ulangan. Avval /stop yuboring.",
@@ -1499,6 +1500,63 @@
       "member": "{name} · {phone} · {amount} · {days} kun",
       "dueSoon": "7 kunda muddati keladi: {count}",
       "none": "Qarz yo'q."
+    },
+    "member": {
+      "shareButton": "📱 Telefon raqamni yuborish",
+      "shareOwn": "Iltimos, pastdagi tugma orqali o'zingizning raqamingizni yuboring.",
+      "notFound": "Bu raqam bilan hech bir zalda a'zo topilmadi. Raqamingiz zalda to'g'ri yozilganini qabulxonadan so'rang.",
+      "notInPlan": "Zalingiz a'zolar uchun botni hali ulamagan.",
+      "linked": "Bot ulandi: {gyms}.",
+      "staffChat": "Bu chat zal xodimi sifatida ulangan. A'zo sifatida ulanish uchun avval /stop yuboring.",
+      "phoneChanged": "Zaldagi telefon raqamingiz o'zgargan. Qayta ulanish uchun raqamingizni yuboring.",
+      "unlinked": "Bot uzildi. Qayta ulanish uchun raqamingizni yuboring.",
+      "menu": "<b>{gym}</b> · {name}\nNimani ko'rmoqchisiz?",
+      "chooseGym": "Zalni tanlang:",
+      "buttons": {
+        "membership": "Abonementim",
+        "visits": "Tashriflarim",
+        "payments": "To'lovlarim",
+        "purchases": "Xaridlarim",
+        "all": "Hammasi",
+        "gym": "Zal: {name}",
+        "menu": "Menyu"
+      },
+      "membership": {
+        "title": "<b>Abonementim</b>",
+        "none": "Faol abonement yo'q.",
+        "lastEnded": "Oxirgisi: {plan}, {date} da tugagan.",
+        "plan": "<b>{plan}</b> · {status}",
+        "location": "Filial: {name}",
+        "period": "Muddati: {from} – {to}",
+        "daysLeft": "{days} kun qoldi",
+        "visitsLeft": "Qolgan tashriflar: {left} / {limit}",
+        "weekly": "Bu hafta: {used} / {limit}",
+        "trainingDays": "Mashg'ulot kunlari: {days}",
+        "allowedDays": "Kirish kunlari: {days}",
+        "hours": "Kirish vaqti: {hours}"
+      },
+      "visits": {
+        "title": "<b>Tashriflarim</b>",
+        "counts": "Shu oy: {month}, shu hafta: {week}",
+        "recent": "Oxirgi tashriflar:",
+        "line": "{date} {time} · {location}",
+        "none": "Hali tashrif yo'q."
+      },
+      "payments": {
+        "title": "<b>To'lovlarim</b>",
+        "owed": "Qarz: <b>{amount}</b>",
+        "noDebt": "Qarz yo'q.",
+        "line": "{date} · {amount} · {method} · №{number}",
+        "refunded": " (qaytarilgan {amount})",
+        "none": "To'lov yo'q."
+      },
+      "purchases": {
+        "title": "<b>Xaridlarim</b>",
+        "line": "{date} · {amount} · №{number}",
+        "owed": " (to'lanmagan {amount})",
+        "item": "  • {name} × {quantity} — {amount}",
+        "none": "Xarid yo'q."
+      }
     }
   },
   "telegramSettings": {
