@@ -50,10 +50,10 @@
     "totpSecret": "Kalit",
     "totpOpenApp": "Shu qurilmadagi autentifikator ilovasida ochish",
     "memberTitle": "Telefon raqamingiz bilan kiring",
-    "memberIntro": "Raqamingizga SMS orqali bir martalik kod yuboramiz.",
+    "memberIntro": "Raqamingizga bir martalik kod yuboramiz: SMS orqali, Telegram bot ulangan bo'lsa Telegram'ga.",
     "sendCode": "Kod yuborish",
     "codeSentTo": "Kod {phone} raqamiga yuborildi.",
-    "smsCode": "SMS kod",
+    "smsCode": "Kod",
     "resendCode": "Kodni qayta yuborish",
     "changePhone": "Raqamni o'zgartirish",
     "newPasswordTitle": "Yangi parol o'rnating",
@@ -72,6 +72,7 @@
     "INVALID_CREDENTIALS": "Telefon raqam yoki parol noto'g'ri.",
     "INVALID_TOTP": "Kod noto'g'ri. Ilovadagi yangi kodni kiriting.",
     "INVALID_OTP": "Kod noto'g'ri.",
+    "TELEGRAM_SIGN_IN_FAILED": "Telegram orqali kirib bo'lmadi. Botni qayta oching yoki raqamingizni botga qayta yuboring.",
     "OTP_EXPIRED": "Kod muddati tugagan. Yangi kod so'rang.",
     "OTP_ATTEMPTS_EXCEEDED": "Juda ko'p noto'g'ri urinish. Yangi kod so'rang.",
     "ORGANIZATION_NOT_FOUND": "Tashkilot topilmadi. Manzilni tekshiring.",
@@ -197,6 +198,11 @@
       "phone": "Telefon",
       "location": "Asosiy filial",
       "changeHint": "Ma'lumotlarni o'zgartirish uchun qabulxonaga murojaat qiling."
+    },
+    "telegram": {
+      "signingIn": "Telegram orqali kirilmoqda…",
+      "notInTelegram": "Bu sahifa Telegram ichida ochiladi: botdagi «QR kodim» tugmasini bosing.",
+      "withPhone": "Telefon raqam bilan kirish"
     }
   },
   "nav": {
@@ -1513,6 +1519,7 @@
       "menu": "<b>{gym}</b> · {name}\nNimani ko'rmoqchisiz?",
       "chooseGym": "Zalni tanlang:",
       "buttons": {
+        "qr": "📱 QR kodim",
         "membership": "Abonementim",
         "visits": "Tashriflarim",
         "payments": "To'lovlarim",
@@ -1556,7 +1563,8 @@
         "owed": " (to'lanmagan {amount})",
         "item": "  • {name} × {quantity} — {amount}",
         "none": "Xarid yo'q."
-      }
+      },
+      "code": "Gatefit kirish kodi: <b>{code}</b>\nUni hech kimga aytmang."
     }
   },
   "telegramSettings": {

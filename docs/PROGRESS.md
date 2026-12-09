@@ -46,7 +46,24 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 | Kunlik davomat hisoboti (F-8.1.2)  | Tayyor (2026-12-09)                         |
 | Tarif, kassa, qarz hisobotlari     | Tayyor (2026-12-09)                         |
 | Egasi uchun Telegram bot (F-8.2.2) | Tayyor (2026-12-09)                         |
-| A'zolar uchun Telegram bot (F-9.5) | PR-A tayyor (2026-12-09)                    |
+| A'zolar uchun Telegram bot (F-9.5) | PR-A, PR-B tayyor (2026-12-09)              |
+
+## 2026-12-09 — A'zolar uchun Telegram bot, 2-qism: QR va kirish kodi (F-9.5)
+
+Nima qilindi:
+
+- PR-B (PR-A ustiga qurilgan). `docs/ADR/0018-member-telegram-bot.md` 8–10-bandlar.
+- Botda "QR kodim" tugmasi: a'zo ilovasining `/telegram` sahifasi Telegram ichida ochiladi. Sahifa Telegram imzolagan ma'lumotni `POST /auth/telegram` ga yuboradi, a'zo sessiyasi ochiladi va bosh sahifadagi QR kod ko'rsatiladi.
+- Imzo tekshiruvi `TelegramMemberAccessService.verifyLaunchData` (bot tokeni bilan HMAC, 1 soat). Xato kodi `TELEGRAM_SIGN_IN_FAILED`.
+- Kirish kodi: bot ulangan a'zoga Telegram'ga, aks holda (yoki Telegram rad etsa) SMS. Kirish sahifasi matni yangilandi.
+- `TelegramMembersModule`: a'zo bog'lanishlari botdan alohida, `AuthModule` ham ishlatadi. Telegram adapterida Mini App tugmasi (`webApp`).
+- Testlar: `test/telegram-member.int-spec.ts` ga kirish (soxta, eskirgan, boshqa bot, bog'lanmagan, boshqa zal) va kod yo'nalishi qo'shildi.
+
+Qoldi / ma'lum muammolar:
+
+- Telegram Web (brauzerdagi Telegram) Mini App'ni iframe da ochadi, Caddy esa `X-Frame-Options: DENY` yuboradi: u yerda sahifa ochilmaydi. Telefon va kompyuter ilovalarida ishlaydi. Kerak bo'lsa a'zo ilovasi uchun `frame-ancestors https://web.telegram.org` ruxsati alohida qaror bilan.
+- Mini App tugmasi faqat haqiqiy https manzil bilan ishlaydi (devda konsol drayveri).
+- PR-C: eslatma va cheklar Telegram'da, SMS zaxira.
 
 ## 2026-12-09 — A'zolar uchun Telegram bot, 1-qism (F-9.5)
 

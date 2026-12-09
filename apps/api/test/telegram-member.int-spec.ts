@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import type { MemberDto, PlanDto, ProductDto, TelegramLinkCodeDto } from '@gatefit/shared';
 import request from 'supertest';
 import type { Location, Organization, PrismaClient } from '../src/generated/prisma/client';
@@ -7,7 +8,9 @@ import {
   cookiesFor,
   createPlan,
   createStaff,
+  cookiesFrom,
   createTestApp,
+  hostOf,
   type StaffFixture,
   type TestApp,
 } from './support/app';
@@ -17,6 +20,21 @@ import { createAdminClient, createOrganization, uniquePhone } from './support/db
 // 1 June 2027 is a Tuesday. Fixed dates lie in the future of the real clock.
 const JUNE_1_NOON = '2027-06-01T07:00:00Z';
 const SECRET = 'dev-telegram-webhook-secret';
+// Mini App launch data is signed with the bot's token (sign-in is off without one).
+const BOT_TOKEN = '123456:test-bot-token';
+process.env.TELEGRAM_BOT_TOKEN = BOT_TOKEN;
+
+/** Launch data as Telegram signs it: an HMAC keyed by HMAC("WebAppData", token). */
+function launchData(fields: Record<string, string>, token = BOT_TOKEN): string {
+  const params = new URLSearchParams(fields);
+  const check = [...params.entries()]
+    .map(([key, value]) => `${key}=${value}`)
+    .sort()
+    .join('\n');
+  const secret = createHmac('sha256', 'WebAppData').update(token).digest();
+  params.set('hash', createHmac('sha256', secret).update(check).digest('hex'));
+  return params.toString();
+}
 
 let nextChat = 8_000_000_000 + Math.floor(Math.random() * 1_000_000_000);
 const newChat = () => (nextChat += 1);
@@ -189,7 +207,10 @@ describe('Telegram bot for members (integration)', () => {
     expect(linked?.text).toBe('The bot is connected: Alfagym, Betagym.');
     expect(linked?.options).toEqual({ removeKeyboard: true });
     expect(menu?.text).toContain('<b>Alfagym</b> · Ali Valiyev');
-    expect(menu?.keyboard?.flat().map((button) => button.data)).toEqual([
+    expect(
+      menu?.keyboard?.flat().map((button) => ('data' in button ? button.data : button.webApp)),
+    ).toEqual([
+      `https://${orgA.slug}-my.localhost/telegram`,
       'm:ms',
       'm:v',
       'm:p',
@@ -299,6 +320,105 @@ describe('Telegram bot for members (integration)', () => {
     }
     await say(chatId, '/stop');
     t.telegram.take(chatId);
+  });
+
+  describe('inside Telegram', () => {
+    const http = () => request(t.app.getHttpServer());
+    const signIn = (organization: Organization, initData: string) =>
+      http()
+        .post('/api/v1/auth/telegram')
+        .set('Host', hostOf(organization))
+        .set('x-gatefit-client', 'member')
+        .send({ initData });
+    const opened = (chatId: number, secondsAgo = 5) =>
+      launchData({
+        auth_date: String(Math.floor(new Date(JUNE_1_NOON).getTime() / 1000) - secondsAgo),
+        query_id: 'AAE',
+        user: JSON.stringify({ id: chatId, first_name: 'Ali', language_code: 'en' }),
+      });
+
+    it('signs the member in from the bot, where the QR code is', async () => {
+      const chatId = newChat();
+      await share(chatId, phone);
+      t.telegram.take(chatId);
+
+      const response = await signIn(orgA, opened(chatId)).expect(204);
+      const me = await http()
+        .get('/api/v1/me/member')
+        .set('Host', hostOf(orgA))
+        .set('x-gatefit-client', 'member')
+        .set('Cookie', cookiesFrom(response))
+        .expect(200);
+      expect(me.body).toMatchObject({ id: memberA.id, phone });
+      // The member's own QR code, as in the member app.
+      await http()
+        .get('/api/v1/me/qr')
+        .set('Host', hostOf(orgA))
+        .set('x-gatefit-client', 'member')
+        .set('Cookie', cookiesFrom(response))
+        .expect(200);
+      await say(chatId, '/stop');
+      t.telegram.take(chatId);
+    });
+
+    it('refuses forged, stale, foreign or unlinked launch data', async () => {
+      const chatId = newChat();
+      await share(chatId, phone);
+      t.telegram.take(chatId);
+      const refused = async (initData: string, organization = orgA) => {
+        const response = await signIn(organization, initData).expect(401);
+        expect(response.body).toMatchObject({ code: 'TELEGRAM_SIGN_IN_FAILED' });
+      };
+      const user = JSON.stringify({ id: chatId });
+      const now = String(Math.floor(new Date(JUNE_1_NOON).getTime() / 1000));
+      await refused(launchData({ auth_date: now, user }, '654321:another-bot'));
+      await refused(opened(chatId).replace(/hash=[0-9a-f]{2}/, 'hash=00'));
+      await refused(opened(chatId, 2 * 60 * 60));
+      await refused(opened(newChat()));
+      // Linked in Alfagym and Betagym only.
+      await refused(opened(chatId), orgStart);
+      await say(chatId, '/stop');
+      t.telegram.take(chatId);
+      await refused(opened(chatId));
+    });
+
+    it('sends the sign-in code by Telegram to a linked member, by SMS to others', async () => {
+      const chatId = newChat();
+      await share(chatId, phone);
+      t.telegram.take(chatId);
+      t.sms.sent.length = 0;
+      await http()
+        .post('/api/v1/auth/otp/request')
+        .set('Host', hostOf(orgA))
+        .send({ phone })
+        .expect(204);
+      const [message] = t.telegram.take(chatId);
+      const code = message?.text.match(/<b>(\d{6})<\/b>/)?.[1];
+      expect(code).toBeDefined();
+      expect(message?.text).toContain('Gatefit sign-in code');
+      expect(t.sms.sent.filter((sms) => sms.to === phone)).toEqual([]);
+      await http()
+        .post('/api/v1/auth/otp/verify')
+        .set('Host', hostOf(orgA))
+        .set('x-gatefit-client', 'member')
+        .send({ phone, code })
+        .expect(204);
+
+      // Without a link (earlier tests left other chats linked) the code goes by SMS again.
+      await say(chatId, '/stop');
+      t.telegram.take(chatId);
+      await admin.telegramMemberLink.updateMany({
+        where: { phone, revokedAt: null },
+        data: { revokedAt: new Date(JUNE_1_NOON) },
+      });
+      await http()
+        .post('/api/v1/auth/otp/request')
+        .set('Host', hostOf(orgA))
+        .send({ phone })
+        .expect(204);
+      expect(t.sms.lastCode(phone)).toMatch(/^\d{6}$/);
+      expect(t.telegram.take(chatId)).toEqual([]);
+    });
   });
 
   it('keeps member links apart between organizations (RLS)', async () => {
