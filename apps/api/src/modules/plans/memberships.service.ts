@@ -862,6 +862,81 @@ export class MembershipsService implements MembershipFacts {
   }
 
   /**
+   * Members with a membership of a location in force on one calendar day, one line each (the
+   * latest-starting membership gives the plan), and whether all of theirs were frozen that
+   * day: for the day's attendance report. A freeze ended early before the day was over does
+   * not count. `dayEnd` is the instant the day ends in the location's time zone.
+   */
+  async onDay(
+    tx: TenantTransaction,
+    locationId: string,
+    day: string,
+    dayEnd: Date,
+  ): Promise<
+    {
+      memberId: string;
+      planName: string;
+      trainingDays: number[];
+      timeWindows: { from: string; to: string }[];
+      startsOn: string;
+      frozen: boolean;
+    }[]
+  > {
+    const rows = await tx.membership.findMany({
+      where: {
+        locationId,
+        cancelledAt: null,
+        deletedAt: null,
+        startsOn: { lte: dateColumn(day) },
+        endsOn: { gte: dateColumn(day) },
+      },
+      select: {
+        memberId: true,
+        planName: true,
+        trainingDays: true,
+        restrictions: true,
+        startsOn: true,
+        endsOn: true,
+        freezes: {
+          where: {
+            cancelledAt: null,
+            deletedAt: null,
+            startsOn: { lte: dateColumn(day) },
+            endsOn: { gte: dateColumn(day) },
+            OR: [{ endedEarlyAt: null }, { endedEarlyAt: { gte: dayEnd } }],
+          },
+          select: { id: true },
+        },
+      },
+      orderBy: [{ startsOn: 'asc' }, { id: 'asc' }],
+    });
+    const byMember = new Map<
+      string,
+      {
+        memberId: string;
+        planName: string;
+        trainingDays: number[];
+        timeWindows: { from: string; to: string }[];
+        startsOn: string;
+        frozen: boolean;
+      }
+    >();
+    for (const row of rows) {
+      const line = lineOf(row);
+      const seen = byMember.get(row.memberId);
+      byMember.set(row.memberId, {
+        memberId: line.memberId,
+        planName: line.planName,
+        trainingDays: line.trainingDays,
+        timeWindows: line.timeWindows,
+        startsOn: seen && seen.startsOn < line.startsOn ? seen.startsOn : line.startsOn,
+        frozen: (seen?.frozen ?? true) && row.freezes.length > 0,
+      });
+    }
+    return [...byMember.values()];
+  }
+
+  /**
    * Memberships sold at a location between two instants, by plan, at the price they were
    * sold for: for the monthly report. Imported and cancelled ones are left out.
    */

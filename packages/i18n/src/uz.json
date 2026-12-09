@@ -208,7 +208,8 @@
     "plans": "Tariflar",
     "payments": "To'lovlar",
     "cashShift": "Kassa",
-    "shop": "Do'kon"
+    "shop": "Do'kon",
+    "reports": "Hisobotlar"
   },
   "settings": {
     "title": "Sozlamalar",
@@ -1314,6 +1315,44 @@
       "came": "keldi",
       "otherDay": "boshqa kuni keldi",
       "missed": "kelmadi"
+    }
+  },
+  "reports": {
+    "title": "Hisobotlar",
+    "attendanceDay": {
+      "title": "Kunlik davomat",
+      "location": "Filial",
+      "date": "Kun",
+      "noLocation": "Siz hech bir filialga biriktirilmagansiz.",
+      "expectedCame": "Kelishi kerak edi: keldi",
+      "missedHint": "{count} kishi kelmadi",
+      "came": "Kelganlar",
+      "cameHint": "{entries} kirish · {refused} rad",
+      "inGymNow": "Hozir zalda",
+      "offSchedule": "Grafikdan tashqari kelganlar",
+      "otherVisitors": "{count} kishi shu filial abonementisiz",
+      "inForce": "Faol abonementlar",
+      "frozen": "{count} muzlatilgan",
+      "longAbsent": "{days}+ kun kelmaganlar",
+      "byGroup": "Mashg'ulot kunlari bo'yicha",
+      "byPlan": "Tariflar bo'yicha",
+      "byHour": "Soatlar bo'yicha kirishlar",
+      "anyDay": "Har kuni",
+      "morning": "ertalab",
+      "notTheirDay": "bugun ularning kuni emas",
+      "cameOf": "{came} / {members} keldi",
+      "noMembers": "Bu kunda faol abonementli a'zo yo'q.",
+      "noVisits": "Bu kunda hech kim kelmagan.",
+      "cameTitle": "Kelganlar",
+      "noMembership": "Abonementsiz",
+      "offScheduleTag": "grafikdan tashqari",
+      "missedTitle": "Kelishi kerak edi, kelmadi",
+      "missedTodayTitle": "Kelishi kerak, hali kelmadi",
+      "noneMissed": "Kutilganlarning hammasi keldi.",
+      "longAbsentTitle": "Uzoq vaqt kelmaganlar",
+      "noneLongAbsent": "Uzoq vaqt kelmagan a'zo yo'q.",
+      "lastVisit": "oxirgi marta {date}",
+      "neverCame": "hali kelmagan"
     }
   }
 }

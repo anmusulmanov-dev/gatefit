@@ -208,7 +208,8 @@
     "plans": "Plans",
     "payments": "Payments",
     "cashShift": "Cash desk",
-    "shop": "Shop"
+    "shop": "Shop",
+    "reports": "Reports"
   },
   "settings": {
     "title": "Settings",
@@ -1314,6 +1315,44 @@
       "came": "came",
       "otherDay": "came on another day",
       "missed": "did not come"
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "attendanceDay": {
+      "title": "Attendance for the day",
+      "location": "Location",
+      "date": "Day",
+      "noLocation": "You are not assigned to any location.",
+      "expectedCame": "Expected: came",
+      "missedHint": "{count} did not come",
+      "came": "Came",
+      "cameHint": "{entries} entries · {refused} refused",
+      "inGymNow": "In the gym now",
+      "offSchedule": "Came on another day than theirs",
+      "otherVisitors": "{count} without this location's membership",
+      "inForce": "Active memberships",
+      "frozen": "{count} frozen",
+      "longAbsent": "Absent {days}+ days",
+      "byGroup": "By training days",
+      "byPlan": "By plan",
+      "byHour": "Entries by hour",
+      "anyDay": "Every day",
+      "morning": "mornings",
+      "notTheirDay": "not their day today",
+      "cameOf": "{came} of {members} came",
+      "noMembers": "No members with an active membership on this day.",
+      "noVisits": "Nobody came on this day.",
+      "cameTitle": "Came",
+      "noMembership": "No membership",
+      "offScheduleTag": "off schedule",
+      "missedTitle": "Expected, did not come",
+      "missedTodayTitle": "Expected, not here yet",
+      "noneMissed": "Everyone expected came.",
+      "longAbsentTitle": "Absent for long",
+      "noneLongAbsent": "Nobody has been absent for long.",
+      "lastVisit": "last on {date}",
+      "neverCame": "never came"
     }
   }
 }

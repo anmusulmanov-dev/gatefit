@@ -43,6 +43,22 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 | Hozir zalda, ochiq hisob          | Tayyor (2026-11-30)                         |
 | Davomat jadvali (F-3.3.2)         | Tayyor (2026-11-30)                         |
 | Haftalik tashrif limiti (F-2.2.1) | Tayyor (2026-11-30)                         |
+| Kunlik davomat hisoboti (F-8.1.2) | Tayyor (2026-12-09)                         |
+
+## 2026-12-09 — Kunlik davomat hisoboti (F-8.1.2)
+
+Nima qilindi:
+
+- Hisobotlarni kengaytirish va egasi uchun Telegram botning 1-qismi (3 PR rejasi: davomat → tarif/kassa/qarz → bot). Anvar tasdiqlagan qarorlar: "grafik" — tarifdagi mashg'ulot kunlari va kirish soatlari; bot Telegram'da, barcha zallar uchun bitta bot, panelda bir martalik havola bilan ulanadi, xodim ruxsatlari bilan ishlaydi, kunlik xulosa ixtiyoriy; davomat `reports_daily` (Start) da, kassa/qarz/tarif hisobotlari va bot `reports_extended` ortida.
+- `GET /reports/attendance-day?locationId&date` (`reports.daily`, `reports_daily`): hozir zalda (faqat bugun uchun), tashriflar, faol/muzlatilgan abonementlar, mashg'ulot kunlari bo'yicha kutilganlar va kelganlar, grafikdan tashqari va filial abonementisiz kelganlar, guruhlar (ertalabkilar alohida) va tariflar bo'yicha, soatlar bo'yicha kirishlar, kelmaganlar (telefoni bilan), 14+ kun kelmaganlar (oxirgi kelgan kuni bilan, 1 yil orqaga qaraladi). Kun filial zonasi bo'yicha, `Clock` orqali.
+- Yangi servis metodlari: `MembershipsService.onDay` (kun oxirigacha tugatilmagan muzlatishni hisobga oladi; a'zoning shu kundagi hamma abonementi muzlatilgan bo'lsa "muzlatilgan"), `AccessService.entriesBetween`, `AccessService.lastVisitDays` (tashkilotning istalgan filialidagi oxirgi kirish).
+- Panel: yangi "Hisobotlar" sahifasi (`/reports`, menyuda `reports.daily` bilan), "Kunlik davomat" bo'limi. Matnlar uz, ru, en.
+- Test: `test/attendance-day.int-spec.ts` (muzlatish, grafikdan tashqari, abonementsiz, o'tgan kun, ruxsat, boshqa tashkilot).
+
+Qoldi:
+
+- PR2: tarif, kassa va qarz hisobotlari (`reports.financial`, `reports_extended`).
+- PR3: Telegram bot.
 
 ## 2026-12-09 — Panelda vaqt filial soati bo'yicha; demo klub yangilandi
 

@@ -208,7 +208,8 @@
     "plans": "Тарифы",
     "payments": "Оплаты",
     "cashShift": "Касса",
-    "shop": "Магазин"
+    "shop": "Магазин",
+    "reports": "Отчёты"
   },
   "settings": {
     "title": "Настройки",
@@ -1314,6 +1315,44 @@
       "came": "пришёл",
       "otherDay": "пришёл не в свой день",
       "missed": "не пришёл"
+    }
+  },
+  "reports": {
+    "title": "Отчёты",
+    "attendanceDay": {
+      "title": "Посещаемость за день",
+      "location": "Филиал",
+      "date": "День",
+      "noLocation": "Вы не прикреплены ни к одному филиалу.",
+      "expectedCame": "Ожидались: пришли",
+      "missedHint": "{count} не пришли",
+      "came": "Пришли",
+      "cameHint": "{entries} входов · {refused} отказов",
+      "inGymNow": "Сейчас в зале",
+      "offSchedule": "Пришли не в свой день",
+      "otherVisitors": "{count} без абонемента этого филиала",
+      "inForce": "Активные абонементы",
+      "frozen": "{count} заморожено",
+      "longAbsent": "Не приходили {days}+ дней",
+      "byGroup": "По дням тренировок",
+      "byPlan": "По тарифам",
+      "byHour": "Входы по часам",
+      "anyDay": "Каждый день",
+      "morning": "утро",
+      "notTheirDay": "сегодня не их день",
+      "cameOf": "пришли {came} из {members}",
+      "noMembers": "В этот день нет участников с активным абонементом.",
+      "noVisits": "В этот день никто не приходил.",
+      "cameTitle": "Пришли",
+      "noMembership": "Без абонемента",
+      "offScheduleTag": "не в свой день",
+      "missedTitle": "Должны были прийти, не пришли",
+      "missedTodayTitle": "Должны прийти, ещё не пришли",
+      "noneMissed": "Все ожидаемые пришли.",
+      "longAbsentTitle": "Давно не приходили",
+      "noneLongAbsent": "Нет давно не приходивших.",
+      "lastVisit": "последний раз {date}",
+      "neverCame": "ещё не приходил(а)"
     }
   }
 }

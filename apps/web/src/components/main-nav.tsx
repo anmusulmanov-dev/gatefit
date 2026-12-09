@@ -18,6 +18,7 @@ const items: {
     | 'payments'
     | 'cashShift'
     | 'shop'
+    | 'reports'
     | 'settings';
   exact: boolean;
   permission?: Permission;
@@ -30,6 +31,7 @@ const items: {
   { href: '/payments', key: 'payments', exact: false, permission: 'payments.read' },
   { href: '/cash-shift', key: 'cashShift', exact: false, permission: 'cash_shifts.manage' },
   { href: '/shop', key: 'shop', exact: false, permission: 'shop.sell' },
+  { href: '/reports', key: 'reports', exact: false, permission: 'reports.daily' },
   { href: '/settings', key: 'settings', exact: false },
 ];
 

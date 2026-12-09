@@ -18,6 +18,7 @@ export * from './organization';
 export * from './pagination';
 export * from './permissions';
 export * from './plans';
+export * from './reports';
 export * from './platform';
 export * from './roles';
 export * from './server-session';

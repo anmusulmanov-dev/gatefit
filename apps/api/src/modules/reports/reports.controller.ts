@@ -1,4 +1,7 @@
 import {
+  type AttendanceDayDto,
+  type AttendanceDayQuery,
+  attendanceDayQuerySchema,
   type AttendanceDto,
   type AttendanceQuery,
   attendanceQuerySchema,
@@ -50,6 +53,19 @@ export class ReportsController {
     @Req() req: AppRequest,
   ): Promise<MonthlyReportDto> {
     return this.reports.monthly(this.tenantDb.tx, staffCaller(req), query);
+  }
+
+  @Get('attendance-day')
+  @RequirePermission('reports.daily')
+  @ApiOperation({
+    summary:
+      "A location's day of visits: expected by training days and who came, off-schedule visitors, no-shows, long absent",
+  })
+  attendanceDay(
+    @Query(new ZodPipe(attendanceDayQuerySchema)) query: AttendanceDayQuery,
+    @Req() req: AppRequest,
+  ): Promise<AttendanceDayDto> {
+    return this.reports.attendanceDay(this.tenantDb.tx, staffCaller(req), query);
   }
 }
 
