@@ -220,6 +220,7 @@
       "staff": "Сотрудники",
       "roles": "Роли",
       "messages": "Сообщения",
+      "telegram": "Telegram",
       "account": "Мой аккаунт"
     }
   },
@@ -1431,5 +1432,91 @@
       "dueSoonTitle": "Срок оплаты в ближайшие дни",
       "noneDueSoon": "В ближайшую неделю сроков оплаты нет."
     }
+  },
+  "telegram": {
+    "help": "Здравствуйте! Это бот Gatefit: здесь отчёты вашего зала.\nЧтобы подключить, в панели откройте <b>Настройки → Telegram</b> и нажмите «Подключить бота».",
+    "linked": "Бот подключён: <b>{organization}</b>. Выберите отчёт.",
+    "codeInvalid": "Ссылка устарела или уже использована. Получите новую в панели.",
+    "alreadyLinked": "Этот чат уже подключён к другой учётной записи. Сначала отправьте /stop.",
+    "unlinked": "Бот отключён. Чтобы подключить снова, получите новую ссылку в панели.",
+    "noAccess": "У вас нет права смотреть этот отчёт.",
+    "notInPlan": "Эта возможность не входит в тариф вашего зала.",
+    "staffInactive": "Ваша учётная запись сотрудника не активна. Бот отключён.",
+    "noLocation": "Вы не прикреплены ни к одному филиалу.",
+    "menu": "<b>{location}</b> · выберите отчёт:",
+    "chooseLocation": "Выберите филиал:",
+    "digestOn": "Ежедневная сводка будет приходить каждый день в {hour}:00.",
+    "digestOff": "Ежедневная сводка отключена.",
+    "digestTitle": "<b>Сводка за день · {date}</b>",
+    "more": "… и ещё {count}",
+    "buttons": {
+      "attendance": "Посещаемость",
+      "plans": "Тарифы",
+      "cash": "Касса",
+      "debts": "Долги",
+      "all": "Все отчёты",
+      "location": "Филиал: {name}",
+      "digestOn": "Сводка: {hour}:00",
+      "digestOff": "Сводка: выкл.",
+      "menu": "Меню"
+    },
+    "attendance": {
+      "title": "<b>Посещаемость · {location} · {date}</b>",
+      "inGym": "Сейчас в зале: {count}",
+      "came": "Пришли: {members} ({entries} входов)",
+      "expected": "Ожидались: пришли {came} из {expected}",
+      "offSchedule": "Пришли не в свой день: {count}",
+      "otherVisitors": "Без абонемента филиала: {count}",
+      "frozen": "Заморожено: {count}",
+      "missed": "Не пришли ({count}):",
+      "longAbsent": "Не приходили {days}+ дней: {count}"
+    },
+    "plans": {
+      "title": "<b>Тарифы · {location} · {from} – {to}</b>",
+      "line": "<b>{plan}</b>: активных {active}, продано {sold} ({amount}), посещений {visits}",
+      "frozen": ", заморожено {count}",
+      "endingSoon": ", кончаются за 7 дней {count}",
+      "empty": "Данных по тарифам нет."
+    },
+    "cash": {
+      "title": "<b>Касса · {location} · {date}</b>",
+      "net": "Чистая выручка: <b>{amount}</b>",
+      "method": "{method}: {amount} ({count})",
+      "refunds": "Возвращено: {amount}",
+      "average": "Средний чек: {amount}",
+      "shiftOpen": "Смена открыта",
+      "shiftClosed": "Смена закрыта, разница {amount}",
+      "month": "За месяц (чистая): {amount}",
+      "none": "Сегодня платежей нет."
+    },
+    "debts": {
+      "title": "<b>Долги · {location}</b>",
+      "total": "Всего: <b>{amount}</b> (участников: {members})",
+      "membership": "Абонементы: {amount}",
+      "shop": "Магазин: {amount}",
+      "overdue": "Просрочено: {amount}",
+      "top": "Больше всего просрочили:",
+      "member": "{name} · {phone} · {amount} · {days} дн.",
+      "dueSoon": "Срок в ближайшие 7 дней: {count}",
+      "none": "Долгов нет."
+    }
+  },
+  "telegramSettings": {
+    "title": "Telegram-бот",
+    "description": "Получайте отчёты зала в Telegram: по одному или все сразу, при желании каждый день.",
+    "notLinked": "Бот не подключён.",
+    "connect": "Подключить бота",
+    "connectHint": "Ссылка действует {minutes} минут. Откройте её в Telegram и нажмите «Start».",
+    "openBot": "Открыть в Telegram",
+    "linked": "Бот подключён (с {date}).",
+    "disconnect": "Отключить",
+    "language": "Язык бота",
+    "location": "Филиал отчётов",
+    "firstLocation": "Первый филиал",
+    "digest": "Ежедневная сводка",
+    "digestHour": "Час отправки",
+    "save": "Сохранить",
+    "saved": "Сохранено",
+    "checkAgain": "Проверить подключение"
   }
 }

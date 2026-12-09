@@ -220,6 +220,7 @@
       "staff": "Xodimlar",
       "roles": "Rollar",
       "messages": "Xabarlar",
+      "telegram": "Telegram",
       "account": "Mening hisobim"
     }
   },
@@ -1431,5 +1432,91 @@
       "dueSoonTitle": "Yaqin kunlarda to'lanishi kerak",
       "noneDueSoon": "Bir hafta ichida muddati keladigan qarz yo'q."
     }
+  },
+  "telegram": {
+    "help": "Salom! Bu Gatefit boti: zalingiz hisobotlari shu yerda.\nUlash uchun panelda <b>Sozlamalar → Telegram</b> bo'limida \"Botni ulash\" tugmasini bosing.",
+    "linked": "Bot ulandi: <b>{organization}</b>. Hisobotni tanlang.",
+    "codeInvalid": "Havola eskirgan yoki ishlatilgan. Panelda yangisini oling.",
+    "alreadyLinked": "Bu chat allaqachon boshqa hisobga ulangan. Avval /stop yuboring.",
+    "unlinked": "Bot uzildi. Qayta ulash uchun paneldan yangi havola oling.",
+    "noAccess": "Sizda bu hisobotni ko'rish huquqi yo'q.",
+    "notInPlan": "Bu imkoniyat zalingiz tarifiga kirmaydi.",
+    "staffInactive": "Xodim hisobingiz faol emas. Bot uzildi.",
+    "noLocation": "Siz hech bir filialga biriktirilmagansiz.",
+    "menu": "<b>{location}</b> · hisobotni tanlang:",
+    "chooseLocation": "Filialni tanlang:",
+    "digestOn": "Kunlik xulosa har kuni soat {hour}:00 da keladi.",
+    "digestOff": "Kunlik xulosa o'chirildi.",
+    "digestTitle": "<b>Kunlik xulosa · {date}</b>",
+    "more": "… va yana {count}",
+    "buttons": {
+      "attendance": "Davomat",
+      "plans": "Tariflar",
+      "cash": "Kassa",
+      "debts": "Qarzlar",
+      "all": "Hammasi",
+      "location": "Filial: {name}",
+      "digestOn": "Kunlik xulosa: {hour}:00",
+      "digestOff": "Kunlik xulosa: o'chiq",
+      "menu": "Menyu"
+    },
+    "attendance": {
+      "title": "<b>Davomat · {location} · {date}</b>",
+      "inGym": "Hozir zalda: {count}",
+      "came": "Kelganlar: {members} ({entries} kirish)",
+      "expected": "Kelishi kerak edi: {came} / {expected} keldi",
+      "offSchedule": "Grafikdan tashqari kelganlar: {count}",
+      "otherVisitors": "Filial abonementisiz: {count}",
+      "frozen": "Muzlatilgan: {count}",
+      "missed": "Kelmaganlar ({count}):",
+      "longAbsent": "{days}+ kun kelmaganlar: {count}"
+    },
+    "plans": {
+      "title": "<b>Tariflar · {location} · {from} – {to}</b>",
+      "line": "<b>{plan}</b>: faol {active}, sotilgan {sold} ({amount}), tashrif {visits}",
+      "frozen": ", muzlatilgan {count}",
+      "endingSoon": ", 7 kunda tugaydi {count}",
+      "empty": "Tarif bo'yicha ma'lumot yo'q."
+    },
+    "cash": {
+      "title": "<b>Kassa · {location} · {date}</b>",
+      "net": "Sof tushum: <b>{amount}</b>",
+      "method": "{method}: {amount} ({count})",
+      "refunds": "Qaytarilgan: {amount}",
+      "average": "O'rtacha chek: {amount}",
+      "shiftOpen": "Smena ochiq",
+      "shiftClosed": "Smena yopilgan, farq {amount}",
+      "month": "Shu oy (sof): {amount}",
+      "none": "Bugun to'lov yo'q."
+    },
+    "debts": {
+      "title": "<b>Qarzlar · {location}</b>",
+      "total": "Jami: <b>{amount}</b> ({members} a'zo)",
+      "membership": "Abonement: {amount}",
+      "shop": "Do'kon: {amount}",
+      "overdue": "Muddati o'tgan: {amount}",
+      "top": "Eng ko'p kechikkanlar:",
+      "member": "{name} · {phone} · {amount} · {days} kun",
+      "dueSoon": "7 kunda muddati keladi: {count}",
+      "none": "Qarz yo'q."
+    }
+  },
+  "telegramSettings": {
+    "title": "Telegram boti",
+    "description": "Zal hisobotlarini Telegram'da oling: alohida yoki hammasini birdaniga, istasangiz har kuni.",
+    "notLinked": "Bot ulanmagan.",
+    "connect": "Botni ulash",
+    "connectHint": "Havola {minutes} daqiqa amal qiladi. Telegram'da ochib, \"Start\" ni bosing.",
+    "openBot": "Telegram'da ochish",
+    "linked": "Bot ulangan ({date} dan).",
+    "disconnect": "Uzish",
+    "language": "Bot tili",
+    "location": "Hisobot filiali",
+    "firstLocation": "Birinchi filial",
+    "digest": "Kunlik xulosa",
+    "digestHour": "Yuborish soati",
+    "save": "Saqlash",
+    "saved": "Saqlandi",
+    "checkAgain": "Ulanganini tekshirish"
   }
 }

@@ -220,6 +220,7 @@
       "staff": "Staff",
       "roles": "Roles",
       "messages": "Messages",
+      "telegram": "Telegram",
       "account": "My account"
     }
   },
@@ -1431,5 +1432,91 @@
       "dueSoonTitle": "Due in the coming days",
       "noneDueSoon": "Nothing falls due within a week."
     }
+  },
+  "telegram": {
+    "help": "Hello! This is the Gatefit bot: your gym's reports are here.\nTo connect it, open <b>Settings → Telegram</b> in the panel and press \"Connect the bot\".",
+    "linked": "The bot is connected: <b>{organization}</b>. Choose a report.",
+    "codeInvalid": "The link has expired or was already used. Get a new one in the panel.",
+    "alreadyLinked": "This chat is already connected to another account. Send /stop first.",
+    "unlinked": "The bot is disconnected. Get a new link in the panel to connect again.",
+    "noAccess": "You may not see this report.",
+    "notInPlan": "Your gym's tariff does not include this feature.",
+    "staffInactive": "Your staff account is not active. The bot is disconnected.",
+    "noLocation": "You are not assigned to any location.",
+    "menu": "<b>{location}</b> · choose a report:",
+    "chooseLocation": "Choose a location:",
+    "digestOn": "The daily digest will arrive every day at {hour}:00.",
+    "digestOff": "The daily digest is off.",
+    "digestTitle": "<b>Daily digest · {date}</b>",
+    "more": "… and {count} more",
+    "buttons": {
+      "attendance": "Attendance",
+      "plans": "Plans",
+      "cash": "Cash desk",
+      "debts": "Debts",
+      "all": "All reports",
+      "location": "Location: {name}",
+      "digestOn": "Digest: {hour}:00",
+      "digestOff": "Digest: off",
+      "menu": "Menu"
+    },
+    "attendance": {
+      "title": "<b>Attendance · {location} · {date}</b>",
+      "inGym": "In the gym now: {count}",
+      "came": "Came: {members} ({entries} entries)",
+      "expected": "Expected: {came} of {expected} came",
+      "offSchedule": "Came on another day than theirs: {count}",
+      "otherVisitors": "Without this location's membership: {count}",
+      "frozen": "Frozen: {count}",
+      "missed": "Did not come ({count}):",
+      "longAbsent": "Absent {days}+ days: {count}"
+    },
+    "plans": {
+      "title": "<b>Plans · {location} · {from} – {to}</b>",
+      "line": "<b>{plan}</b>: active {active}, sold {sold} ({amount}), visits {visits}",
+      "frozen": ", frozen {count}",
+      "endingSoon": ", ending in 7 days {count}",
+      "empty": "No plan data."
+    },
+    "cash": {
+      "title": "<b>Cash desk · {location} · {date}</b>",
+      "net": "Net takings: <b>{amount}</b>",
+      "method": "{method}: {amount} ({count})",
+      "refunds": "Refunded: {amount}",
+      "average": "Average bill: {amount}",
+      "shiftOpen": "Shift open",
+      "shiftClosed": "Shift closed, difference {amount}",
+      "month": "This month (net): {amount}",
+      "none": "No payments today."
+    },
+    "debts": {
+      "title": "<b>Debts · {location}</b>",
+      "total": "Total: <b>{amount}</b> ({members} members)",
+      "membership": "Memberships: {amount}",
+      "shop": "Shop: {amount}",
+      "overdue": "Overdue: {amount}",
+      "top": "Most overdue:",
+      "member": "{name} · {phone} · {amount} · {days} days",
+      "dueSoon": "Due within 7 days: {count}",
+      "none": "Nobody owes anything."
+    }
+  },
+  "telegramSettings": {
+    "title": "Telegram bot",
+    "description": "Get your gym's reports in Telegram: one at a time or all at once, every day if you like.",
+    "notLinked": "The bot is not connected.",
+    "connect": "Connect the bot",
+    "connectHint": "The link works for {minutes} minutes. Open it in Telegram and press \"Start\".",
+    "openBot": "Open in Telegram",
+    "linked": "The bot is connected (since {date}).",
+    "disconnect": "Disconnect",
+    "language": "Bot language",
+    "location": "Reports location",
+    "firstLocation": "First location",
+    "digest": "Daily digest",
+    "digestHour": "Sending hour",
+    "save": "Save",
+    "saved": "Saved",
+    "checkAgain": "Check the connection"
   }
 }

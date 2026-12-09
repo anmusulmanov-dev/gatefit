@@ -25,5 +25,6 @@ import { ReportsService } from './reports.service';
   ],
   controllers: [ReportsController, MoneyReportsController, AttendanceController],
   providers: [ReportsService, MoneyReportsService],
+  exports: [ReportsService, MoneyReportsService],
 })
 export class ReportsModule {}

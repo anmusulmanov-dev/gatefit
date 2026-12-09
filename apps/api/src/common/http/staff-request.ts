@@ -35,6 +35,26 @@ export function staffCaller(req: AppRequest): StaffCaller {
   };
 }
 
+/**
+ * A caller for work done for a staff member outside an HTTP request (the Telegram bot):
+ * the same permissions and locations a request of theirs would have.
+ */
+export function staffCallerOf(
+  organizationId: string,
+  userId: string,
+  staff: NonNullable<NonNullable<AppRequest['access']>['staff']>,
+): StaffCaller {
+  return {
+    organizationId,
+    actor: { userId, ip: undefined },
+    staffId: staff.id,
+    permissions: staff.permissions,
+    locationIds: isOrganizationWide(staff.role)
+      ? null
+      : staff.locations.map((location) => location.id),
+  };
+}
+
 function isOrganizationWide(role: { name: string; isSystem: boolean }): boolean {
   return role.isSystem && ORGANIZATION_WIDE_ROLES.includes(role.name as SystemRole);
 }

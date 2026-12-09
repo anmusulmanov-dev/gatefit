@@ -14,6 +14,7 @@ import { RateLimitModule } from './common/rate-limit/rate-limiter.service';
 import { RedisModule } from './common/redis/redis.module';
 import { SecurityModule } from './common/security/security.module';
 import { SmsModule } from './common/sms/sms.provider';
+import { TelegramModule } from './common/telegram/telegram.provider';
 import { FileLinksModule } from './common/storage/file-links.service';
 import { FileStorageModule } from './common/storage/file-storage';
 import { TenancyModule } from './common/tenancy/tenancy.module';
@@ -36,6 +37,7 @@ import { PlansModule } from './modules/plans/plans.module';
 import { ShopModule } from './modules/shop/shop.module';
 import { PlatformModule } from './modules/platform/platform.module';
 import { StaffModule } from './modules/staff/staff.module';
+import { TelegramBotModule } from './modules/telegram/telegram.module';
 import { OrganizationModule } from './modules/tenancy/organization.module';
 
 @Module({
@@ -49,6 +51,7 @@ import { OrganizationModule } from './modules/tenancy/organization.module';
     QueueModule,
     RateLimitModule,
     SmsModule,
+    TelegramModule,
     FiscalModule,
     FileStorageModule,
     FileLinksModule,
@@ -66,6 +69,7 @@ import { OrganizationModule } from './modules/tenancy/organization.module';
     AccessModule,
     NotificationsModule,
     ReportsModule,
+    TelegramBotModule,
     PlatformModule,
     OrganizationModule,
     FilesModule,

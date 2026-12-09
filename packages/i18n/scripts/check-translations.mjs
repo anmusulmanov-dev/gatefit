@@ -26,6 +26,8 @@ const SAME_ON_PURPOSE = new Set([
   'permissionAreas.audit',
   'memberFile.source.import',
   'members.import',
+  'settings.nav.telegram',
+  'telegram.cash.method',
 ]);
 
 function flatten(value, prefix = '', out = new Map()) {

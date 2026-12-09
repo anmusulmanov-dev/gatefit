@@ -15,6 +15,11 @@ import { configureApp } from '../../src/app.setup';
 import { Clock } from '../../src/common/clock/clock';
 import { QUEUE_PREFIX } from '../../src/common/queue/queue.service';
 import { SMS_PROVIDER, type SmsProvider } from '../../src/common/sms/sms.provider';
+import {
+  type InlineKeyboard,
+  TELEGRAM_PROVIDER,
+  type TelegramProvider,
+} from '../../src/common/telegram/telegram.provider';
 import { FILE_STORAGE, MemoryFileStorage } from '../../src/common/storage/file-storage';
 import { TenantDb } from '../../src/common/tenancy/tenant-db.service';
 import { SessionService } from '../../src/modules/auth/session.service';
@@ -86,10 +91,34 @@ export class FakeSms implements SmsProvider {
   }
 }
 
+/** Captures the bot's Telegram messages instead of sending them. */
+export class FakeTelegram implements TelegramProvider {
+  readonly sent: { chatId: string; text: string; keyboard?: InlineKeyboard }[] = [];
+
+  sendMessage(chatId: string, text: string, keyboard?: InlineKeyboard): Promise<void> {
+    this.sent.push({ chatId, text, keyboard });
+    return Promise.resolve();
+  }
+
+  answerCallback(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  /** Messages to the chat, oldest first, forgetting them. */
+  take(chatId: string | number): { chatId: string; text: string; keyboard?: InlineKeyboard }[] {
+    const id = String(chatId);
+    const mine = this.sent.filter((message) => message.chatId === id);
+    const rest = this.sent.filter((message) => message.chatId !== id);
+    this.sent.splice(0, this.sent.length, ...rest);
+    return mine;
+  }
+}
+
 export interface TestApp {
   app: NestExpressApplication;
   clock: TestClock;
   sms: FakeSms;
+  telegram: FakeTelegram;
   storage: MemoryFileStorage;
 }
 
@@ -99,6 +128,7 @@ export async function createTestApp(
 ): Promise<TestApp> {
   const clock = new TestClock();
   const sms = new FakeSms();
+  const telegram = new FakeTelegram();
   const storage = new MemoryFileStorage();
 
   const moduleRef = await Test.createTestingModule({ imports: [AppModule, ...extraImports] })
@@ -106,6 +136,8 @@ export async function createTestApp(
     .useValue(clock)
     .overrideProvider(SMS_PROVIDER)
     .useValue(sms)
+    .overrideProvider(TELEGRAM_PROVIDER)
+    .useValue(telegram)
     .overrideProvider(FILE_STORAGE)
     .useValue(storage)
     // Test files run in parallel; each app's workers must see only its own jobs.
@@ -116,7 +148,7 @@ export async function createTestApp(
   const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureApp(app);
   await app.init();
-  return { app, clock, sms, storage };
+  return { app, clock, sms, telegram, storage };
 }
 
 /** The Host header that addresses an organization. */

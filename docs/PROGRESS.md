@@ -4,47 +4,68 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 
 ## Holat
 
-| Bosqich                           | Holat                                       |
-| --------------------------------- | ------------------------------------------- |
-| 0.1 Loyiha karkasi                | Tayyor (2026-11-11)                         |
-| 0.2 Ko'p mijozlilik va RLS        | Tayyor (2026-11-11)                         |
-| 0.3 Autentifikatsiya va ruxsatlar | Tayyor (2026-11-17)                         |
-| MVP (M1–M8)                       | Kod tayyor (M1–M8d); server sinovlari qoldi |
-| M1a Tashkilot ichki API           | Tayyor (2026-11-17)                         |
-| M1b Platforma API                 | Tayyor (2026-11-17)                         |
-| M1c Sozlamalar UI                 | Tayyor (2026-11-17)                         |
-| M1d Super-admin UI                | Tayyor (2026-11-17) — M1 yopildi            |
-| M2a A'zolar API                   | Tayyor (2026-11-21)                         |
-| M2b Foto, import, eksport         | Tayyor (2026-11-21)                         |
-| M2c A'zolar UI                    | Tayyor (2026-11-21) — M2 yopildi            |
-| M3a Tariflar va abonementlar API  | Tayyor (2026-11-22)                         |
-| M3b Tariflar va abonementlar UI   | Tayyor (2026-11-22) — M3 yopildi            |
-| M4a To'lovlar va kassa API        | Tayyor (2026-11-22)                         |
-| M4b To'lovlar va kassa UI         | Tayyor (2026-11-22) — M4 yopildi            |
-| M5a Kirish nazorati API           | Tayyor (2026-11-22)                         |
-| M5b Qabulxona ekrani va jurnal    | Tayyor (2026-11-22)                         |
-| M5c Oflayn qabulxona              | Tayyor (2026-11-22) — M5 yopildi            |
-| M6a A'zo ilovasi API              | Tayyor (2026-11-22)                         |
-| M6b A'zo PWA                      | Tayyor (2026-11-22)                         |
-| M7a Xabarnomalar va hisobot API   | Tayyor (2026-11-22)                         |
-| M7b Bosh sahifa va shablonlar UI  | Tayyor (2026-11-22) — M7 yopildi            |
-| M8a Mezonlar, tarjima, xavfsizlik | Tayyor (2026-11-22)                         |
-| M8b Prod infra, zaxira, tiklash   | Tayyor (2026-11-22)                         |
-| M8c Demo ma'lumot, yuklama testi  | Tayyor (2026-11-23)                         |
-| M8d E2e: mezonlar 1, 2, 3, 11     | Tayyor (2026-11-23)                         |
-| UI mavzulari (F-10.6)             | Tayyor (2026-11-24)                         |
-| Do'kon (F-4.8, v1)                | Tayyor (2026-11-27)                         |
-| Abonement importi (F-1.4.1)       | Tayyor (2026-11-27)                         |
-| Zal logosi (F-10.7)               | Tayyor (2026-11-27)                         |
-| gatefit.uz internetda (tunnel)    | Tayyor (2026-11-28)                         |
-| Qabulxona kodi (F-9.1.1)          | Tayyor (2026-11-28)                         |
-| Kalendar oyi tarifi, oy xulosasi  | Tayyor (2026-11-29)                         |
-| Bir necha usulda to'lov (F-4.1.1) | Tayyor (2026-11-30)                         |
-| Hozir zalda, ochiq hisob          | Tayyor (2026-11-30)                         |
-| Davomat jadvali (F-3.3.2)         | Tayyor (2026-11-30)                         |
-| Haftalik tashrif limiti (F-2.2.1) | Tayyor (2026-11-30)                         |
-| Kunlik davomat hisoboti (F-8.1.2) | Tayyor (2026-12-09)                         |
-| Tarif, kassa, qarz hisobotlari    | Tayyor (2026-12-09)                         |
+| Bosqich                            | Holat                                       |
+| ---------------------------------- | ------------------------------------------- |
+| 0.1 Loyiha karkasi                 | Tayyor (2026-11-11)                         |
+| 0.2 Ko'p mijozlilik va RLS         | Tayyor (2026-11-11)                         |
+| 0.3 Autentifikatsiya va ruxsatlar  | Tayyor (2026-11-17)                         |
+| MVP (M1–M8)                        | Kod tayyor (M1–M8d); server sinovlari qoldi |
+| M1a Tashkilot ichki API            | Tayyor (2026-11-17)                         |
+| M1b Platforma API                  | Tayyor (2026-11-17)                         |
+| M1c Sozlamalar UI                  | Tayyor (2026-11-17)                         |
+| M1d Super-admin UI                 | Tayyor (2026-11-17) — M1 yopildi            |
+| M2a A'zolar API                    | Tayyor (2026-11-21)                         |
+| M2b Foto, import, eksport          | Tayyor (2026-11-21)                         |
+| M2c A'zolar UI                     | Tayyor (2026-11-21) — M2 yopildi            |
+| M3a Tariflar va abonementlar API   | Tayyor (2026-11-22)                         |
+| M3b Tariflar va abonementlar UI    | Tayyor (2026-11-22) — M3 yopildi            |
+| M4a To'lovlar va kassa API         | Tayyor (2026-11-22)                         |
+| M4b To'lovlar va kassa UI          | Tayyor (2026-11-22) — M4 yopildi            |
+| M5a Kirish nazorati API            | Tayyor (2026-11-22)                         |
+| M5b Qabulxona ekrani va jurnal     | Tayyor (2026-11-22)                         |
+| M5c Oflayn qabulxona               | Tayyor (2026-11-22) — M5 yopildi            |
+| M6a A'zo ilovasi API               | Tayyor (2026-11-22)                         |
+| M6b A'zo PWA                       | Tayyor (2026-11-22)                         |
+| M7a Xabarnomalar va hisobot API    | Tayyor (2026-11-22)                         |
+| M7b Bosh sahifa va shablonlar UI   | Tayyor (2026-11-22) — M7 yopildi            |
+| M8a Mezonlar, tarjima, xavfsizlik  | Tayyor (2026-11-22)                         |
+| M8b Prod infra, zaxira, tiklash    | Tayyor (2026-11-22)                         |
+| M8c Demo ma'lumot, yuklama testi   | Tayyor (2026-11-23)                         |
+| M8d E2e: mezonlar 1, 2, 3, 11      | Tayyor (2026-11-23)                         |
+| UI mavzulari (F-10.6)              | Tayyor (2026-11-24)                         |
+| Do'kon (F-4.8, v1)                 | Tayyor (2026-11-27)                         |
+| Abonement importi (F-1.4.1)        | Tayyor (2026-11-27)                         |
+| Zal logosi (F-10.7)                | Tayyor (2026-11-27)                         |
+| gatefit.uz internetda (tunnel)     | Tayyor (2026-11-28)                         |
+| Qabulxona kodi (F-9.1.1)           | Tayyor (2026-11-28)                         |
+| Kalendar oyi tarifi, oy xulosasi   | Tayyor (2026-11-29)                         |
+| Bir necha usulda to'lov (F-4.1.1)  | Tayyor (2026-11-30)                         |
+| Hozir zalda, ochiq hisob           | Tayyor (2026-11-30)                         |
+| Davomat jadvali (F-3.3.2)          | Tayyor (2026-11-30)                         |
+| Haftalik tashrif limiti (F-2.2.1)  | Tayyor (2026-11-30)                         |
+| Kunlik davomat hisoboti (F-8.1.2)  | Tayyor (2026-12-09)                         |
+| Tarif, kassa, qarz hisobotlari     | Tayyor (2026-12-09)                         |
+| Egasi uchun Telegram bot (F-8.2.2) | Tayyor (2026-12-09)                         |
+
+## 2026-12-09 — Egasi uchun Telegram bot (F-8.2.2)
+
+Nima qilindi:
+
+- 3 PR rejasining 3-qismi (PR2 ustiga qurilgan). Qarorlar: `docs/ADR/0017-telegram-bot.md`.
+- Jadval `telegram_links` (RLS, `tenant_isolation`, chat bo'yicha qisman unique indeks) va uchta SECURITY DEFINER funksiya: chat yoki kod bo'yicha tashkilot, kunlik xulosa kerak tashkilotlar.
+- Adapter `TelegramProvider` (`src/common/telegram`): `console` va Bot API (`fetch`). Muhit: `TELEGRAM_DRIVER`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_WEBHOOK_URL` (berilsa, ishga tushishda `setWebhook`).
+- API: `POST /telegram/webhook` (`@Public`, sir sarlavhasi), `GET|PATCH|DELETE /telegram/link`, `POST /telegram/link/code` (`reports.daily`, `reports_extended`).
+- Bot: `/start <kod>`, `/stop`, menyu tugmalari (davomat, tariflar, kassa, qarzlar, hammasi, filial, kunlik xulosa). Har so'rovda xodim ruxsatlari va tarif qayta tekshiriladi. Soatlik `TelegramDigestJob`.
+- Panel: Sozlamalar → Telegram (ulash havolasi, til, filial, kunlik xulosa va soati, uzish).
+- `StaffAccessService.loadByStaffId`, `staffCallerOf` (so'rovdan tashqari ish uchun).
+- Testlar: `test/telegram.int-spec.ts` (RLS bilan), `telegram.provider.spec.ts`, `telegram-texts.spec.ts`. Test ilovasida `FakeTelegram`.
+
+Qoldi / ma'lum muammolar:
+
+- Haqiqiy bot hali yaratilmagan: @BotFather dan token olib, serverda `TELEGRAM_DRIVER=telegram` va qolgan qiymatlarni berish kerak.
+- Panel bo'limi brauzerda tekshirilmadi (boshqa sessiyaning dev serveri eski kodda edi); tiplar, lint va API testlari yashil.
+- Kunlik xulosa yuborish xato bersa, o'sha kuni qayta yuborilmaydi.
+- Webhook umumiy IP limitida (daqiqasiga 300); katta yuklamada alohida limit kerak bo'lishi mumkin.
 
 ## 2026-12-09 — Tarif, kassa va qarz hisobotlari (F-8.2.1)
 
