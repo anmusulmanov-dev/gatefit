@@ -1502,7 +1502,7 @@
     }
   },
   "telegramSettings": {
-    "title": "Telegram bot",
+    "title": "Telegram boti",
     "description": "Zal hisobotlarini Telegram'da oling: alohida yoki hammasini birdaniga, istasangiz har kuni.",
     "notLinked": "Bot ulanmagan.",
     "connect": "Botni ulash",
