@@ -5,6 +5,13 @@ import {
   type AttendanceDto,
   type AttendanceQuery,
   attendanceQuerySchema,
+  type CashReportDto,
+  type DebtReportDto,
+  type DebtReportQuery,
+  debtReportQuerySchema,
+  type PeriodReportQuery,
+  periodReportQuerySchema,
+  type PlanReportDto,
   type DailyReportDto,
   type DailyReportQuery,
   dailyReportQuerySchema,
@@ -20,6 +27,7 @@ import { TenantDb } from '../../common/tenancy/tenant-db.service';
 import { ZodPipe } from '../../common/validation/zod';
 import { RequirePermission } from '../auth/auth.decorators';
 import { RequireModule } from '../entitlements/entitlements.service';
+import { MoneyReportsService } from './money-reports.service';
 import { ReportsService } from './reports.service';
 
 @ApiTags('reports')
@@ -66,6 +74,49 @@ export class ReportsController {
     @Req() req: AppRequest,
   ): Promise<AttendanceDayDto> {
     return this.reports.attendanceDay(this.tenantDb.tx, staffCaller(req), query);
+  }
+}
+
+/** Plan, cash desk and debt reports (docs/TZ.md F-8.2.1): the extended reports module. */
+@ApiTags('reports')
+@Controller('reports')
+@RequireModule('reports_extended')
+export class MoneyReportsController {
+  constructor(
+    private readonly reports: MoneyReportsService,
+    private readonly tenantDb: TenantDb,
+  ) {}
+
+  @Get('plans')
+  @RequirePermission('reports.financial')
+  @ApiOperation({ summary: "A location's plans: holders, frozen, ending soon, sales and visits" })
+  plans(
+    @Query(new ZodPipe(periodReportQuerySchema)) query: PeriodReportQuery,
+    @Req() req: AppRequest,
+  ): Promise<PlanReportDto> {
+    return this.reports.plans(this.tenantDb.tx, staffCaller(req), query);
+  }
+
+  @Get('cash')
+  @RequirePermission('reports.financial')
+  @ApiOperation({
+    summary: "A location's takings by method, purpose and staff, refunds and cash shifts",
+  })
+  cash(
+    @Query(new ZodPipe(periodReportQuerySchema)) query: PeriodReportQuery,
+    @Req() req: AppRequest,
+  ): Promise<CashReportDto> {
+    return this.reports.cash(this.tenantDb.tx, staffCaller(req), query);
+  }
+
+  @Get('debts')
+  @RequirePermission('reports.financial')
+  @ApiOperation({ summary: 'What members owe at a location: memberships and goods, by age' })
+  debts(
+    @Query(new ZodPipe(debtReportQuerySchema)) query: DebtReportQuery,
+    @Req() req: AppRequest,
+  ): Promise<DebtReportDto> {
+    return this.reports.debts(this.tenantDb.tx, staffCaller(req), query);
   }
 }
 

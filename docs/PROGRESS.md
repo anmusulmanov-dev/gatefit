@@ -44,6 +44,26 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 | Davomat jadvali (F-3.3.2)         | Tayyor (2026-11-30)                         |
 | Haftalik tashrif limiti (F-2.2.1) | Tayyor (2026-11-30)                         |
 | Kunlik davomat hisoboti (F-8.1.2) | Tayyor (2026-12-09)                         |
+| Tarif, kassa, qarz hisobotlari    | Tayyor (2026-12-09)                         |
+
+## 2026-12-09 — Tarif, kassa va qarz hisobotlari (F-8.2.1)
+
+Nima qilindi:
+
+- 3 PR rejasining 2-qismi (PR1 — davomat ustiga qurilgan, avval u birlashtiriladi).
+- `GET /reports/plans`, `GET /reports/cash` (`from`, `to` — filial kunlari, standart: shu oy boshidan bugungacha, ko'pi bilan 366 kun) va `GET /reports/debts` — `reports.financial`, `@RequireModule('reports_extended')` (Standard tarif). Pul API da satr.
+- Yangi servis metodlari: `PaymentsService.periodTotals`, `CashShiftsService.openedBetween` (endi `BillingModule` eksport qiladi), `InvoicesService.unpaidAt`, `StaffService.namesByUser`, `AccessService.visitsByMembership`, `MembershipsService.planNamesOf`. Hisobot servisi: `MoneyReportsService`.
+- To'lov maqsadi hisobning birinchi qatoridan olinadi (do'kon hisobi va mahsulot qatori — "do'kon"). Qarzning oxirgi to'lash kuni: `due_on`, bo'lmasa hisob yaratilgan kun (`due_at` dan, filial zonasida).
+- Tuzatildi: qaytarish (`refunds.created_at`) bazaning `now()` i bilan yozilardi, endi `Clock` bilan (3-qoida); kunlik va kassa hisobotlari test soatida to'g'ri sanaydi.
+- Panel: "Hisobotlar" sahifasida bo'limlar — Davomat (`reports.daily`), Tariflar, Kassa, Qarzlar (`reports.financial`); tarifda modul bo'lmasa "tarifingizga kirmaydi" yoziladi. `useSignedMoney` umumiy (`plan-ui.tsx`): manfiy summa (kamomad) ko'rsatiladi.
+- Test: `test/money-reports.int-spec.ts`.
+
+Ma'lum muammolar:
+
+- Qoida rad etib, xodim qo'lda o'tkazgan kirish abonementga bog'lanmaydi, shuning uchun tarif hisobotidagi "Tashriflar" ga kirmaydi.
+- Qisman qaytarish hisobni qayta "to'lanmagan" qiladi: qaytarilgan summa qarz bo'lib ko'rinadi (mavjud xatti-harakat, chegirma uchun qaytarishda chalg'itadi).
+- O'rtacha chek tiyingacha (butun bo'linma) ko'rsatiladi.
+- `pnpm test` to'liq yugurishda ba'zan Jest ishchisi xotira yetmay qulaydi; o'sha fayllar alohida o'tadi.
 
 ## 2026-12-09 — Kunlik davomat hisoboti (F-8.1.2)
 
@@ -57,7 +77,7 @@ Nima qilindi:
 
 Qoldi:
 
-- PR2: tarif, kassa va qarz hisobotlari (`reports.financial`, `reports_extended`).
+- PR2: tarif, kassa va qarz hisobotlari (`reports.financial`, `reports_extended`) — keyingi yozuvda.
 - PR3: Telegram bot.
 
 ## 2026-12-09 — Panelda vaqt filial soati bo'yicha; demo klub yangilandi

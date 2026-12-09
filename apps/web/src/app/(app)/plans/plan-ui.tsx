@@ -32,6 +32,13 @@ export function useMoney() {
   return (minor: string, currency: string) => formatMinor(minor, currency, locale);
 }
 
+/** A signed minor amount ("-500000") for display. */
+export function useSignedMoney() {
+  const money = useMoney();
+  return (minor: string, currency: string) =>
+    minor.startsWith('-') ? `−${money(minor.slice(1), currency)}` : money(minor, currency);
+}
+
 /** A calendar date (`YYYY-MM-DD`) as the reader writes dates; no time zone shift. */
 export function useCalendarDate() {
   const format = useFormatter();

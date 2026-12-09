@@ -936,6 +936,18 @@ export class MembershipsService implements MembershipFacts {
     return [...byMember.values()];
   }
 
+  /** The plan name each membership was sold under. */
+  async planNamesOf(tx: TenantTransaction, ids: readonly string[]): Promise<Map<string, string>> {
+    if (ids.length === 0) {
+      return new Map();
+    }
+    const rows = await tx.membership.findMany({
+      where: { id: { in: [...ids] } },
+      select: { id: true, planName: true },
+    });
+    return new Map(rows.map((row) => [row.id, row.planName]));
+  }
+
   /**
    * Memberships sold at a location between two instants, by plan, at the price they were
    * sold for: for the monthly report. Imported and cancelled ones are left out.

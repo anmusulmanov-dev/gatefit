@@ -29,6 +29,12 @@ import { PaymentsService } from './payments.service';
     // What the members module asks about money owed (member status).
     { provide: DEBT_FACTS, useExisting: InvoicesService },
   ],
-  exports: [InvoicesService, PaymentsService, IdempotencyInterceptor, DEBT_FACTS],
+  exports: [
+    CashShiftsService,
+    InvoicesService,
+    PaymentsService,
+    IdempotencyInterceptor,
+    DEBT_FACTS,
+  ],
 })
 export class BillingModule {}

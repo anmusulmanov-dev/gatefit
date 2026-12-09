@@ -632,6 +632,29 @@ export class AccessService {
     };
   }
 
+  /** Allowed entries here between two instants, by the membership they were made on. */
+  async visitsByMembership(
+    tx: TenantTransaction,
+    locationId: string,
+    from: Date,
+    to: Date,
+  ): Promise<Map<string, number>> {
+    const rows = await tx.checkIn.groupBy({
+      by: ['membershipId'],
+      where: {
+        locationId,
+        direction: 'in',
+        result: 'allowed',
+        membershipId: { not: null },
+        at: { gte: from, lt: to },
+      },
+      _count: { _all: true },
+    });
+    return new Map(
+      rows.flatMap((row) => (row.membershipId ? [[row.membershipId, row._count._all]] : [])),
+    );
+  }
+
   /**
    * Each member's last allowed entry at any location of the organization between two
    * instants, as a calendar day in the given time zone. Members without one are left out.

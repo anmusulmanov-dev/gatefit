@@ -13,6 +13,7 @@ import {
 } from '@gatefit/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AuditService } from '../../common/audit/audit.service';
+import { Clock } from '../../common/clock/clock';
 import { conflict, notFound, unprocessable } from '../../common/errors/domain-errors';
 import { FISCAL_PROVIDER, type FiscalProvider } from '../../common/fiscal/fiscal.provider';
 import { canSeeLocation, type StaffCaller } from '../../common/http/staff-request';
@@ -38,6 +39,7 @@ import {
 export class PaymentsService {
   constructor(
     private readonly audit: AuditService,
+    private readonly clock: Clock,
     private readonly invoices: InvoicesService,
     private readonly shifts: CashShiftsService,
     private readonly members: MembersService,
@@ -106,6 +108,84 @@ export class PaymentsService {
         }))
         .sort((a, b) => a.method.localeCompare(b.method)),
       refundsMinor: (refunds._sum.amountMinor ?? 0n).toString(),
+    };
+  }
+
+  /**
+   * Payments and refunds at a location between two instants, for the cash report: by method,
+   * by what was paid for (the bill's first item; goods for a shop bill), by who took them,
+   * and how many bills were paid into.
+   */
+  async periodTotals(
+    tx: TenantTransaction,
+    locationId: string,
+    from: Date,
+    to: Date,
+  ): Promise<{
+    revenue: { method: string; count: number; amountMinor: string }[];
+    byCategory: { category: string; count: number; amountMinor: bigint }[];
+    byStaff: { userId: string; count: number; amountMinor: bigint }[];
+    taken: bigint;
+    invoicesPaid: number;
+    refunds: bigint;
+    refundsCount: number;
+  }> {
+    const [byMethod, byCategory, byStaff, invoices, refunds] = await Promise.all([
+      tx.payment.groupBy({
+        by: ['method'],
+        where: { locationId, status: 'succeeded', createdAt: { gte: from, lt: to } },
+        _count: { _all: true },
+        _sum: { amountMinor: true },
+      }),
+      tx.$queryRaw<{ category: string; count: bigint; amount: bigint }[]>`
+        SELECT CASE WHEN i.kind = 'shop' THEN 'shop'
+                    ELSE COALESCE((SELECT it.kind::text FROM invoice_items it
+                                   WHERE it.invoice_id = i.id
+                                   ORDER BY it.created_at, it.id LIMIT 1), 'other') END AS category,
+               COUNT(*)::bigint AS count, SUM(p.amount_minor)::bigint AS amount
+        FROM payments p JOIN invoices i ON i.id = p.invoice_id
+        WHERE p.location_id = ${locationId}::uuid AND p.status = 'succeeded'
+          AND p.created_at >= ${from} AND p.created_at < ${to}
+        GROUP BY 1`,
+      tx.payment.groupBy({
+        by: ['receivedBy'],
+        where: { locationId, status: 'succeeded', createdAt: { gte: from, lt: to } },
+        _count: { _all: true },
+        _sum: { amountMinor: true },
+      }),
+      tx.payment.groupBy({
+        by: ['invoiceId'],
+        where: { locationId, status: 'succeeded', createdAt: { gte: from, lt: to } },
+      }),
+      tx.refund.aggregate({
+        where: { locationId, createdAt: { gte: from, lt: to } },
+        _count: { _all: true },
+        _sum: { amountMinor: true },
+      }),
+    ]);
+    return {
+      revenue: byMethod
+        .map((row) => ({
+          method: row.method,
+          count: row._count._all,
+          amountMinor: (row._sum.amountMinor ?? 0n).toString(),
+        }))
+        .sort((a, b) => a.method.localeCompare(b.method)),
+      // A product item makes a standard bill's payment a shop one too.
+      byCategory: byCategory.map((row) => ({
+        category: row.category === 'product' ? 'shop' : row.category,
+        count: Number(row.count),
+        amountMinor: row.amount,
+      })),
+      byStaff: byStaff.map((row) => ({
+        userId: row.receivedBy,
+        count: row._count._all,
+        amountMinor: row._sum.amountMinor ?? 0n,
+      })),
+      taken: byMethod.reduce((sum, row) => sum + (row._sum.amountMinor ?? 0n), 0n),
+      invoicesPaid: invoices.length,
+      refunds: refunds._sum.amountMinor ?? 0n,
+      refundsCount: refunds._count._all,
     };
   }
 
@@ -198,6 +278,7 @@ export class PaymentsService {
         currency: payment.currency,
         reason: input.reason,
         refundedBy: caller.actor.userId,
+        createdAt: this.clock.now(),
       },
     });
     const paid = invoice.paidMinor - amount;
