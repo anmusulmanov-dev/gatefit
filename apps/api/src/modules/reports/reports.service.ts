@@ -87,13 +87,19 @@ export class ReportsService {
     const { firstDay, lastDay } = monthBounds(month);
     const from = startOfLocalDay(firstDay, zone);
     const to = startOfLocalDay(addDays(lastDay, 1), zone);
+    // "Ended in the month" (F-8.1.1): a membership is in force through its last day, so only
+    // those whose last day is before today have ended; later ones are not yet due to renew.
+    const yesterday = addDays(localDate(this.clock.now(), zone), -1);
+    const endedBy = yesterday < lastDay ? yesterday : lastDay;
     const [currency, money, sales, newMembers, visits, ending] = await Promise.all([
       this.organizations.currency(tx, caller.organizationId),
       this.payments.dayTotals(tx, location.id, from, to),
       this.memberships.salesBetween(tx, location.id, from, to),
       this.members.countAdded(tx, location.id, from, to),
       this.access.dayVisits(tx, location.id, from, to),
-      this.memberships.renewalsBetween(tx, location.id, firstDay, lastDay),
+      endedBy < firstDay
+        ? { total: 0, renewed: 0, notRenewed: [] }
+        : this.memberships.renewalsBetween(tx, location.id, firstDay, endedBy),
     ]);
     const taken = money.revenue.reduce((sum, line) => sum + BigInt(line.amountMinor), 0n);
     return {
