@@ -4,6 +4,8 @@ const booleanFlag = z.enum(['true', 'false']).transform((value) => value === 'tr
 
 // Drivers that print messages instead of sending them.
 const DEV_ONLY_SMS_DRIVERS: readonly string[] = ['console'];
+/** Development only: the telegram driver refuses it. */
+const DEV_TELEGRAM_WEBHOOK_SECRET = 'dev-telegram-webhook-secret';
 // Drivers that lose files on restart.
 const DEV_ONLY_STORAGE_DRIVERS: readonly string[] = ['memory'];
 
@@ -56,6 +58,20 @@ export const envSchema = z
     ESKIZ_PASSWORD: z.string().optional(),
     ESKIZ_FROM: z.string().min(1).default('4546'),
 
+    // Owner Telegram bot (docs/ADR/0017-telegram-bot.md). console: prints the bot's
+    // messages instead of sending them. telegram: the Bot API with the token below.
+    TELEGRAM_DRIVER: z.enum(['console', 'telegram']).default('console'),
+    TELEGRAM_BOT_TOKEN: z.string().optional(),
+    // Without the @, as in t.me/<name>: the panel builds the link from it.
+    TELEGRAM_BOT_USERNAME: z.string().min(1).default('gatefit_bot'),
+    // Telegram sends it back in X-Telegram-Bot-Api-Secret-Token on every update.
+    TELEGRAM_WEBHOOK_SECRET: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{16,256}$/, 'letters, digits, _ and -, at least 16')
+      .default(DEV_TELEGRAM_WEBHOOK_SECRET),
+    // Public URL of POST /api/v1/telegram/webhook; when set, registered with Telegram at start.
+    TELEGRAM_WEBHOOK_URL: z.url({ protocol: /^https$/ }).optional(),
+
     // Requests per minute from one IP: all endpoints, and sign-in endpoints separately.
     RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(300),
     AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(20),
@@ -85,6 +101,22 @@ export const envSchema = z
         path: ['ESKIZ_EMAIL'],
         message: 'the eskiz driver needs ESKIZ_EMAIL and ESKIZ_PASSWORD',
       });
+    }
+    if (env.TELEGRAM_DRIVER === 'telegram') {
+      if (!env.TELEGRAM_BOT_TOKEN) {
+        context.addIssue({
+          code: 'custom',
+          path: ['TELEGRAM_BOT_TOKEN'],
+          message: 'the telegram driver needs TELEGRAM_BOT_TOKEN',
+        });
+      }
+      if (env.TELEGRAM_WEBHOOK_SECRET === DEV_TELEGRAM_WEBHOOK_SECRET) {
+        context.addIssue({
+          code: 'custom',
+          path: ['TELEGRAM_WEBHOOK_SECRET'],
+          message: 'the telegram driver needs its own TELEGRAM_WEBHOOK_SECRET',
+        });
+      }
     }
     if (appEnv === 'production' && DEV_ONLY_STORAGE_DRIVERS.includes(env.STORAGE_DRIVER)) {
       context.addIssue({

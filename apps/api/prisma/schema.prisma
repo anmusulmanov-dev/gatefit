@@ -215,6 +215,7 @@ model Organization {
   checkIns              CheckIn[]
   notificationTemplates NotificationTemplate[]
   notifications         Notification[]
+  telegramLinks         TelegramLink[]
 
   @@map("organizations")
 }
@@ -243,6 +244,7 @@ model Location {
   stockLevels    StockLevel[]
   stockMovements StockMovement[]
   checkIns       CheckIn[]
+  telegramLinks  TelegramLink[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, name])
@@ -321,10 +323,11 @@ model Staff {
   updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt          DateTime?   @map("deleted_at") @db.Timestamptz(3)
 
-  organization Organization    @relation(fields: [organizationId], references: [id])
-  user         User            @relation(fields: [userId], references: [id])
-  role         Role            @relation(fields: [organizationId, roleId], references: [organizationId, id])
-  locations    StaffLocation[]
+  organization  Organization    @relation(fields: [organizationId], references: [id])
+  user          User            @relation(fields: [userId], references: [id])
+  role          Role            @relation(fields: [organizationId, roleId], references: [organizationId, id])
+  locations     StaffLocation[]
+  telegramLinks TelegramLink[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, userId])
@@ -1230,4 +1233,43 @@ model StockMovement {
   @@index([organizationId, productId])
   @@index([organizationId, invoiceItemId])
   @@map("stock_movements")
+}
+
+// ---------------------------------------------------------------------------
+// Owner Telegram bot (docs/ADR/0017-telegram-bot.md)
+// ---------------------------------------------------------------------------
+
+// A staff member's Telegram chat, through which the bot sends them reports. Made by a
+// one-time code from the panel; one active link per chat across all organizations.
+model TelegramLink {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  staffId        String    @map("staff_id") @db.Uuid
+  // Null until the code is used in the bot.
+  chatId         BigInt?   @map("chat_id")
+  // SHA-256 of the one-time code; cleared once used.
+  codeHash       String?   @map("code_hash")
+  codeExpiresAt  DateTime? @map("code_expires_at") @db.Timestamptz(3)
+  // Language of the bot's messages: uz, ru or en.
+  locale         String    @default("uz")
+  // The location reports are about; null: the first the staff member may see.
+  locationId     String?   @map("location_id") @db.Uuid
+  digestEnabled  Boolean   @default(false) @map("digest_enabled")
+  // Hour of the day, in the location's time zone, the daily digest goes out.
+  digestHour     Int       @default(21) @map("digest_hour") @db.SmallInt
+  // The location day the digest last went out on: sends it once a day.
+  lastDigestOn   DateTime? @map("last_digest_on") @db.Date
+  linkedAt       DateTime? @map("linked_at") @db.Timestamptz(3)
+  revokedAt      DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  staff        Staff        @relation(fields: [organizationId, staffId], references: [organizationId, id])
+  location     Location?    @relation(fields: [organizationId, locationId], references: [organizationId, id])
+
+  @@unique([organizationId, id])
+  @@index([organizationId, staffId])
+  @@map("telegram_links")
 }

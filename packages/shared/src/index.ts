@@ -24,4 +24,5 @@ export * from './roles';
 export * from './server-session';
 export * from './shop';
 export * from './staff';
+export * from './telegram';
 export * from './theme';

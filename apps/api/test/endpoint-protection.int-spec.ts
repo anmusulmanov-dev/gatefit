@@ -113,6 +113,7 @@ describe('Endpoint protection coverage', () => {
       'POST PlatformAuthController.beginTotpSetup',
       'POST PlatformAuthController.confirmTotpSetup',
       'POST PlatformAuthController.login',
+      'POST TelegramWebhookController.webhook',
     ]);
   });
 });
