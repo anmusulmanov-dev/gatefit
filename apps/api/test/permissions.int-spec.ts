@@ -4,6 +4,7 @@ import { TenantDb } from '../src/common/tenancy/tenant-db.service';
 import type { Organization, PrismaClient } from '../src/generated/prisma/client';
 import { AnyAuthenticated, RequirePermission } from '../src/modules/auth/auth.decorators';
 import {
+  cookiesFor,
   cookiesFrom,
   createStaff,
   createTestApp,
@@ -80,8 +81,6 @@ describe('Permissions (integration)', () => {
     manager = await createStaff(admin, org, 'manager');
     trainer = await createStaff(admin, org, 'trainer');
     accountant = await createStaff(admin, org, 'accountant');
-    // The accountant role requires TOTP at sign-in; that flow has its own tests.
-    await admin.role.update({ where: { id: accountant.roleId }, data: { isSystem: false } });
   });
 
   afterAll(async () => {
@@ -140,7 +139,8 @@ describe('Permissions (integration)', () => {
   it('requires every listed permission', async () => {
     // The manager reads payments but may not refund; the accountant may do both.
     await get('refund', await signIn(manager)).expect(403);
-    await get('refund', await signIn(accountant)).expect(200);
+    // The accountant must sign in with TOTP (tested on its own), so the session is issued directly.
+    await get('refund', await cookiesFor(t, org, accountant)).expect(200);
   });
 
   it('applies a permission change on the very next request', async () => {

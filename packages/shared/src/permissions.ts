@@ -106,5 +106,28 @@ export const SYSTEM_ROLE_PERMISSIONS: Record<SystemRole, readonly Permission[]> 
   ],
 };
 
-/** Standard roles that must sign in with a second factor (docs/TZ.md section 7). */
-export const TOTP_REQUIRED_ROLES: readonly SystemRole[] = ['owner', 'accountant'];
+/**
+ * Permissions that make a second factor mandatory at sign-in (docs/TZ.md section 7): a role
+ * holding any of them can take over staff, move money back out or read the books. Tied to
+ * permissions, not role names, so a custom role with the same powers cannot skip it.
+ * Of the standard roles, owner and accountant hold some; the others hold none.
+ */
+export const TOTP_REQUIRED_PERMISSIONS: readonly Permission[] = [
+  'organization.update',
+  'staff.manage',
+  'roles.manage',
+  'payments.refund',
+  'reports.financial',
+  'audit.read',
+];
+
+/** Whether a role with these permissions must sign in with an authenticator code. */
+export function requiresTotp(permissions: Iterable<string>): boolean {
+  const required = TOTP_REQUIRED_PERMISSIONS as readonly string[];
+  for (const permission of permissions) {
+    if (required.includes(permission)) {
+      return true;
+    }
+  }
+  return false;
+}

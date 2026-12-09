@@ -9,7 +9,8 @@ export interface StaffCredentials {
   /** Encrypted TOTP secret; null when no authenticator is enrolled. */
   totpSecret: string | null;
   mustChangePassword: boolean;
-  role: { name: string; isSystem: boolean };
+  /** The role's permissions: they decide whether a second factor is required. */
+  permissions: string[];
 }
 
 // These columns are omitted from ordinary queries (PrismaService), so they are selected
@@ -20,7 +21,7 @@ const credentialsSelect = {
   passwordHash: true,
   totpSecret: true,
   mustChangePassword: true,
-  role: { select: { name: true, isSystem: true } },
+  role: { select: { permissions: { select: { permission: true } } } },
 } as const;
 
 // Someone who may sign in: an active staff record with a live role and user.
@@ -76,6 +77,10 @@ export class StaffCredentialsService {
       where: { ...canSignIn, ...where },
       select: credentialsSelect,
     });
-    return staff && { staffId: staff.id, ...staff };
+    if (!staff) {
+      return null;
+    }
+    const { id, role, ...rest } = staff;
+    return { staffId: id, ...rest, permissions: role.permissions.map((row) => row.permission) };
   }
 }

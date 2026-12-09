@@ -44,6 +44,19 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 | Davomat jadvali (F-3.3.2)         | Tayyor (2026-11-30)                         |
 | Haftalik tashrif limiti (F-2.2.1) | Tayyor (2026-11-30)                         |
 
+## 2026-12-09 — TOTP majburiyligi rol nomiga emas, ruxsatlarga bog'landi
+
+Nima qilindi:
+
+- TOTP faqat rol nomi `owner` yoki `accountant` bo'lsa majburiy edi: shu ruxsatlarni olgan, boshqa nomli maxsus rol TOTP siz kirardi.
+- Endi rolda `organization.update`, `staff.manage`, `roles.manage`, `payments.refund`, `reports.financial` yoki `audit.read` ruxsatlaridan biri bo'lsa TOTP majburiy (`TOTP_REQUIRED_PERMISSIONS`, `requiresTotp`). Standart rollar uchun natija o'zgarmadi.
+- Shunday maxsus roldagi xodimlar keyingi kirishda TOTP ni sozlaydi (mavjud `setupToken` oqimi).
+- TZ (7-bo'lim) va ADR 0002 yangilandi. Testlar: `permissions.spec.ts`, `auth-staff.int-spec.ts`.
+
+Ma'lum muammolar:
+
+- Butun tashkilot a'zolarini ko'rish (ADR 0006, `ORGANIZATION_WIDE_ROLES`) ham rol nomiga bog'langan: maxsus rol hamma ruxsatga ega bo'lsa ham faqat o'z filiallarini ko'radi. Bu xavfsizlik teshigi emas (kamroq ko'rsatadi), lekin alohida ko'rib chiqish kerak.
+
 ## 2026-12-09 — Hisobot: "tugayotganlar" va "uzaytirildi" tuzatildi, lokal to'liq sinov
 
 Nima qilindi:
@@ -61,7 +74,6 @@ Nima qilindi:
 
 Ma'lum muammolar:
 
-- TOTP majburiyligi rol nomiga (`owner`, `accountant`) bog'langan: boshqa nomli, to'liq ruxsatli rol TOTP siz kiradi.
 - Lokal demo ma'lumotida Whey protein kirimi tannarxi xato kiritilgan (sinov skripti), shuning uchun ombor qiymati juda katta ko'rinadi.
 
 ## 2026-12-01 — Hisobni hisobdan chiqarish tugmasi
