@@ -102,6 +102,8 @@ export interface TelegramSent {
 /** Captures the bot's Telegram messages instead of sending them. */
 export class FakeTelegram implements TelegramProvider {
   readonly sent: TelegramSent[] = [];
+  /** The next this many sends fail, as when the member blocked the bot. */
+  failNext = 0;
 
   sendMessage(
     chatId: string,
@@ -109,6 +111,10 @@ export class FakeTelegram implements TelegramProvider {
     keyboard?: InlineKeyboard,
     options?: ReplyOptions,
   ): Promise<void> {
+    if (this.failNext > 0) {
+      this.failNext -= 1;
+      return Promise.reject(new Error('Telegram unavailable'));
+    }
     this.sent.push({ chatId, text, keyboard, options });
     return Promise.resolve();
   }

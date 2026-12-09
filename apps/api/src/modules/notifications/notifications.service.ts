@@ -1,6 +1,7 @@
 import { messages, resolveLocale } from '@gatefit/i18n';
 import {
   ErrorCode,
+  type NotificationChannel,
   type NotificationDto,
   type NotificationKind,
   type NotificationListQuery,
@@ -24,9 +25,12 @@ import { pageArgs, toPage } from '../../common/pagination/paginate';
 import type { TenantTransaction } from '../../common/prisma/prisma.service';
 import { QueueService } from '../../common/queue/queue.service';
 import { SMS_PROVIDER, type SmsProvider } from '../../common/sms/sms.provider';
+import { TELEGRAM_PROVIDER, type TelegramProvider } from '../../common/telegram/telegram.provider';
 import { TenantDb } from '../../common/tenancy/tenant-db.service';
 import type { Notification } from '../../generated/prisma/client';
 import { MembersService } from '../members/members.service';
+import { TelegramMemberAccessService } from '../telegram/telegram-member-access.service';
+import { escapeHtml } from '../telegram/telegram-texts';
 import { OrganizationService } from '../tenancy/organization.service';
 
 const QUEUE_NAME = 'notifications';
@@ -74,6 +78,8 @@ export class NotificationsService implements OnModuleInit {
     private readonly organizations: OrganizationService,
     private readonly members: MembersService,
     @Inject(SMS_PROVIDER) private readonly sms: SmsProvider,
+    @Inject(TELEGRAM_PROVIDER) private readonly telegram: TelegramProvider,
+    private readonly telegramMembers: TelegramMemberAccessService,
   ) {}
 
   onModuleInit(): void {
@@ -144,8 +150,9 @@ export class NotificationsService implements OnModuleInit {
     if (!row || row.status === 'sent') {
       return;
     }
+    let channel: NotificationChannel = 'sms';
     try {
-      await this.sms.send(row.to, row.body);
+      channel = await this.sendByBestChannel(job.organizationId, row);
     } catch (error) {
       const last = attemptsMade + 1 >= ATTEMPTS;
       await this.tenantDb.run(job.organizationId, (tx) =>
@@ -165,12 +172,41 @@ export class NotificationsService implements OnModuleInit {
         where: { id: row.id },
         data: {
           attempts: { increment: 1 },
+          channel,
           status: 'sent',
           sentAt: this.clock.now(),
           lastError: null,
         },
       }),
     );
+  }
+
+  /**
+   * A member who linked the Telegram bot gets the message there, free; anyone else, or
+   * anyone Telegram cannot reach right now, by SMS. The chat is looked up at sending time:
+   * a member who unlinked since the message was logged gets an SMS.
+   */
+  private async sendByBestChannel(
+    organizationId: string,
+    row: Notification,
+  ): Promise<NotificationChannel> {
+    const chat = row.memberId
+      ? await this.tenantDb.run(organizationId, (tx) =>
+          this.telegramMembers.chatOfPhone(tx, organizationId, row.to),
+        )
+      : null;
+    if (chat) {
+      try {
+        await this.telegram.sendMessage(chat.chatId.toString(), escapeHtml(row.body));
+        return 'telegram';
+      } catch (error) {
+        this.logger.warn(
+          `Telegram refused notification ${row.id}, sending by SMS: ${(error as Error).message}`,
+        );
+      }
+    }
+    await this.sms.send(row.to, row.body);
+    return 'sms';
   }
 
   async list(
@@ -273,7 +309,7 @@ function toNotificationDto(row: Notification): NotificationDto {
   return {
     id: row.id,
     kind: row.kind as NotificationKind,
-    channel: 'sms',
+    channel: row.channel === 'telegram' ? 'telegram' : 'sms',
     memberId: row.memberId,
     to: row.to,
     body: row.body,
