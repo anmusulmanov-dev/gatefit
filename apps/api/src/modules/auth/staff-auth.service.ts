@@ -2,7 +2,7 @@ import {
   type PasswordChangeInput,
   type PasswordSetInput,
   type StaffLoginInput,
-  TOTP_REQUIRED_ROLES,
+  requiresTotp,
   type TotpConfirmInput,
   type TotpSetupResponse,
 } from '@gatefit/shared';
@@ -31,13 +31,6 @@ import { TokenService } from './token.service';
 import { TotpService } from './totp.service';
 
 const TOTP_PURPOSE = 'totp-secret';
-
-function mustUseTotp(credentials: StaffCredentials): boolean {
-  return (
-    credentials.role.isSystem &&
-    (TOTP_REQUIRED_ROLES as readonly string[]).includes(credentials.role.name)
-  );
-}
 
 /** Staff sign-in: phone and password, plus an authenticator code where required. */
 @Injectable()
@@ -83,7 +76,7 @@ export class StaffAuthService {
     }
 
     if (!staff.totpSecret) {
-      if (mustUseTotp(staff)) {
+      if (requiresTotp(staff.permissions)) {
         throw totpSetupRequired(this.tokens.signTotpSetup(staff.userId, tenant.id));
       }
     } else {

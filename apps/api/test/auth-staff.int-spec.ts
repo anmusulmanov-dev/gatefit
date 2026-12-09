@@ -1,10 +1,11 @@
-import { SYSTEM_ROLE_PERMISSIONS } from '@gatefit/shared';
+import { SYSTEM_ROLE_PERMISSIONS, TOTP_REQUIRED_PERMISSIONS } from '@gatefit/shared';
 import { generateSync } from 'otplib';
 import request from 'supertest';
 import type { Organization, PrismaClient } from '../src/generated/prisma/client';
 import {
   cookiesFrom,
   createStaff,
+  createStaffWithPermissions,
   createTestApp,
   hostOf,
   type StaffFixture,
@@ -173,6 +174,36 @@ describe('Staff sign-in (integration)', () => {
       await login(orgA, { phone: manager.phone, password: manager.password })
         .set('Origin', `http://${hostOf(orgA)}`)
         .expect(204);
+    });
+  });
+
+  describe('which roles need an authenticator', () => {
+    const setupRequired = (staff: StaffFixture) =>
+      login(orgA, { phone: staff.phone, password: staff.password }).then((response) => {
+        expect(response.status).toBe(403);
+        expect(response.body).toMatchObject({ code: 'TOTP_SETUP_REQUIRED' });
+      });
+
+    it('requires one for the accountant', async () => {
+      await setupRequired(await createStaff(admin, orgA, 'accountant'));
+    });
+
+    it.each(TOTP_REQUIRED_PERMISSIONS)(
+      'requires one for a custom role holding %s, whatever its name',
+      async (permission) => {
+        const staff = await createStaffWithPermissions(admin, orgA, `Direktor ${permission}`, [
+          'organization.read',
+          permission,
+        ]);
+        await setupRequired(staff);
+      },
+    );
+
+    it('signs a custom role without those permissions straight in', async () => {
+      const staff = await createStaffWithPermissions(admin, orgA, 'Katta administrator', [
+        ...SYSTEM_ROLE_PERMISSIONS.manager,
+      ]);
+      await login(orgA, { phone: staff.phone, password: staff.password }).expect(204);
     });
   });
 

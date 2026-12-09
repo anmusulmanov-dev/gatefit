@@ -229,7 +229,7 @@ Qoidalar:
 ## 7. API
 
 - `/api/v1/...`, JSON, OpenAPI avtomatik.
-- Xodimlar: telefon va parol (+ TOTP owner va accountant uchun majburiy). A'zolar: telefon va SMS-kod yoki qabulxonada berilgan bir martalik kod (F-9.1.1).
+- Xodimlar: telefon va parol (+ TOTP majburiy, agar rolda `organization.update`, `staff.manage`, `roles.manage`, `payments.refund`, `reports.financial` yoki `audit.read` ruxsatlaridan biri bo'lsa; standart rollardan bular owner va accountant, rol nomi ahamiyatsiz). A'zolar: telefon va SMS-kod yoki qabulxonada berilgan bir martalik kod (F-9.1.1).
 - Access token JWT 15 daqiqa, refresh token aylanadigan (rotation), httpOnly cookie.
 - Agent va integratsiyalar: API kalitlari (v1).
 - Xato formati: `{ code, message, details }`.
