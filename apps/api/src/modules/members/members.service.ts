@@ -76,6 +76,26 @@ const PROFILE_FIELDS = [
  * Members of a club (docs/TZ.md F-1.1 to F-1.3). Staff of a location-bound role see only
  * members whose home location is one of theirs; organization-wide roles see everyone.
  */
+/** What the Telegram bot shows of a member. */
+export interface BotMember {
+  id: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  status: MemberStatus;
+  /** Dates and times in the bot are on this location's clock. */
+  homeLocation: { name: string; timezone: string };
+}
+
+const botMemberSelect = {
+  id: true,
+  firstName: true,
+  lastName: true,
+  phone: true,
+  status: true,
+  homeLocation: { select: { name: true, timezone: true } },
+} as const;
+
 @Injectable()
 export class MembersService {
   constructor(
@@ -506,6 +526,19 @@ export class MembersService {
       throw notFound('Member');
     }
     return id;
+  }
+
+  /**
+   * The member with this phone, for the Telegram bot once Telegram has confirmed the phone
+   * belongs to the person asking. Archived members are not found.
+   */
+  async findByPhone(tx: TenantTransaction, phone: string): Promise<BotMember | null> {
+    return tx.member.findFirst({ where: { phone, deletedAt: null }, select: botMemberSelect });
+  }
+
+  /** The same by id: null once archived. */
+  async findForBot(tx: TenantTransaction, id: string): Promise<BotMember | null> {
+    return tx.member.findFirst({ where: { id, deletedAt: null }, select: botMemberSelect });
   }
 
   /** The signed-in member's own profile, for the member app. */

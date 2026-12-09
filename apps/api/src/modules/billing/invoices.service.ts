@@ -139,6 +139,17 @@ const sumOf = (parts: readonly PaymentInput[]) =>
  * ever added; an invoice's paid amount follows payments less refunds. An unpaid balance
  * past its due moment makes the member a debtor.
  */
+/** One shop sale to a member, as the Telegram bot lists it. */
+export interface MemberPurchase {
+  number: string;
+  createdAt: string;
+  totalMinor: string;
+  /** Still to pay; "0" when paid. */
+  owedMinor: string;
+  currency: string;
+  items: { description: string; quantity: number; totalMinor: string }[];
+}
+
 @Injectable()
 export class InvoicesService implements DebtFacts {
   constructor(
@@ -335,7 +346,45 @@ export class InvoicesService implements DebtFacts {
     return balances;
   }
 
-  /** A member's unpaid shop invoices at a location, oldest first: their open tab. */
+  /**
+   * A member's latest shop purchases, newest first, with what was bought. Voided sales are
+   * left out. For the Telegram bot.
+   */
+  async purchasesOfMember(
+    tx: TenantTransaction,
+    memberId: string,
+    limit: number,
+  ): Promise<MemberPurchase[]> {
+    const rows = await tx.invoice.findMany({
+      where: { memberId, kind: 'shop', status: { not: 'void' }, deletedAt: null },
+      orderBy: { id: 'desc' },
+      take: limit,
+      select: {
+        number: true,
+        createdAt: true,
+        totalMinor: true,
+        paidMinor: true,
+        currency: true,
+        items: {
+          orderBy: { id: 'asc' },
+          select: { description: true, quantity: true, totalMinor: true },
+        },
+      },
+    });
+    return rows.map((row) => ({
+      number: row.number,
+      createdAt: row.createdAt.toISOString(),
+      totalMinor: row.totalMinor.toString(),
+      owedMinor: (row.totalMinor - row.paidMinor).toString(),
+      currency: row.currency,
+      items: row.items.map((item) => ({
+        description: item.description,
+        quantity: item.quantity,
+        totalMinor: item.totalMinor.toString(),
+      })),
+    }));
+  }
+
   /**
    * Every unpaid bill of a location with what is still owed on it, for the debt report.
    * `lastDay` is the last day to pay in the location's calendar: the bill's due day, or the
@@ -394,6 +443,7 @@ export class InvoicesService implements DebtFacts {
     });
   }
 
+  /** A member's unpaid shop invoices at a location, oldest first: their open tab. */
   async openShopInvoices(
     tx: TenantTransaction,
     memberId: string,

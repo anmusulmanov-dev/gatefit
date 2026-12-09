@@ -122,6 +122,7 @@ Uch daraja: platforma, tashkilot, filial. Huquqlar ruxsatlar (permissions) to'pl
 - F-9.2 (1) Yozilish, uzaytirish va sotib olish, muzlatish so'rovi.
 - F-9.3 (1) Push-xabarnomalar.
 - F-9.4 (2) Native ilova, dasturlar, white-label.
+- F-9.5 (1) A'zolar uchun Telegram bot (`member_telegram` moduli, Standard): a'zo botga Telegram tasdiqlagan o'z raqamini yuborib ulanadi; abonementi (holati, muddati, qolgan kunlar va tashriflar, bu haftadagi limit, mashg'ulot va kirish kunlari, kirish vaqti), tashriflari (shu oy, shu hafta, oxirgilari), to'lovlari va qarzi, do'kondagi xaridlarini (mahsulotlari bilan) alohida yoki birdaniga ko'radi; bir necha zalda bo'lsa zalni almashtiradi; `/stop` bilan uziladi. Joriy etildi (2026-12-09, `docs/ADR/0018-member-telegram-bot.md`). Keyingi qism: QR kod (Telegram Mini App) va Telegram orqali kirish kodi; Telegram orqali eslatma va cheklar.
 
 ### 3.10. Platforma boshqaruvi
 - F-10.1 (M) Tashkilot yaratish, bloklash, sinov muddati.

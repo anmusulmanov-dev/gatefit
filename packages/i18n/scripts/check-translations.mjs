@@ -28,6 +28,11 @@ const SAME_ON_PURPOSE = new Set([
   'members.import',
   'settings.nav.telegram',
   'telegram.cash.method',
+  'telegram.member.membership.plan',
+  'telegram.member.visits.line',
+  'telegram.member.purchases.item',
+  'telegram.member.purchases.line',
+  'telegram.member.payments.line',
 ]);
 
 function flatten(value, prefix = '', out = new Map()) {

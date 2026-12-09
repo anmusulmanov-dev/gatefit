@@ -17,6 +17,7 @@ import { QUEUE_PREFIX } from '../../src/common/queue/queue.service';
 import { SMS_PROVIDER, type SmsProvider } from '../../src/common/sms/sms.provider';
 import {
   type InlineKeyboard,
+  type ReplyOptions,
   TELEGRAM_PROVIDER,
   type TelegramProvider,
 } from '../../src/common/telegram/telegram.provider';
@@ -91,12 +92,24 @@ export class FakeSms implements SmsProvider {
   }
 }
 
+export interface TelegramSent {
+  chatId: string;
+  text: string;
+  keyboard?: InlineKeyboard;
+  options?: ReplyOptions;
+}
+
 /** Captures the bot's Telegram messages instead of sending them. */
 export class FakeTelegram implements TelegramProvider {
-  readonly sent: { chatId: string; text: string; keyboard?: InlineKeyboard }[] = [];
+  readonly sent: TelegramSent[] = [];
 
-  sendMessage(chatId: string, text: string, keyboard?: InlineKeyboard): Promise<void> {
-    this.sent.push({ chatId, text, keyboard });
+  sendMessage(
+    chatId: string,
+    text: string,
+    keyboard?: InlineKeyboard,
+    options?: ReplyOptions,
+  ): Promise<void> {
+    this.sent.push({ chatId, text, keyboard, options });
     return Promise.resolve();
   }
 
@@ -105,7 +118,7 @@ export class FakeTelegram implements TelegramProvider {
   }
 
   /** Messages to the chat, oldest first, forgetting them. */
-  take(chatId: string | number): { chatId: string; text: string; keyboard?: InlineKeyboard }[] {
+  take(chatId: string | number): TelegramSent[] {
     const id = String(chatId);
     const mine = this.sent.filter((message) => message.chatId === id);
     const rest = this.sent.filter((message) => message.chatId !== id);

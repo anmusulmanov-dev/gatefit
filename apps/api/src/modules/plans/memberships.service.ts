@@ -125,7 +125,15 @@ export class MembershipsService implements MembershipFacts {
     userId: string,
     query: PageQuery,
   ): Promise<Page<MembershipDto>> {
-    const memberId = await this.members.requireMemberIdOfUser(tx, userId);
+    return this.listOfMember(tx, await this.members.requireMemberIdOfUser(tx, userId), query);
+  }
+
+  /** A member's memberships, newest first: the member app and the Telegram bot. */
+  async listOfMember(
+    tx: TenantTransaction,
+    memberId: string,
+    query: PageQuery,
+  ): Promise<Page<MembershipDto>> {
     const page = pageArgs(query, 'desc');
     const rows = await tx.membership.findMany({
       ...page,
@@ -1230,6 +1238,7 @@ export function toMembershipDto(row: MembershipRow, now: Date): MembershipDto {
     priceMinor: row.priceMinor.toString(),
     currency: row.currency,
     restrictions: readRestrictions(row.restrictions),
+    trainingDays: row.trainingDays,
     freeze: {
       maxDays: row.freezeMaxDays,
       maxTimes: row.freezeMaxTimes,

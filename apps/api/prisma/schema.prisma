@@ -216,6 +216,7 @@ model Organization {
   notificationTemplates NotificationTemplate[]
   notifications         Notification[]
   telegramLinks         TelegramLink[]
+  telegramMemberLinks   TelegramMemberLink[]
 
   @@map("organizations")
 }
@@ -379,16 +380,17 @@ model Member {
   updatedAt             DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt             DateTime?    @map("deleted_at") @db.Timestamptz(3)
 
-  organization  Organization   @relation(fields: [organizationId], references: [id])
-  user          User?          @relation(fields: [userId], references: [id])
-  homeLocation  Location       @relation(fields: [organizationId, homeLocationId], references: [organizationId, id])
-  import        MemberImport?  @relation(fields: [organizationId, importId], references: [organizationId, id])
+  organization  Organization         @relation(fields: [organizationId], references: [id])
+  user          User?                @relation(fields: [userId], references: [id])
+  homeLocation  Location             @relation(fields: [organizationId, homeLocationId], references: [organizationId, id])
+  import        MemberImport?        @relation(fields: [organizationId, importId], references: [organizationId, id])
   consents      Consent[]
   memberships   Membership[]
   invoices      Invoice[]
   payments      Payment[]
   checkIns      CheckIn[]
   notifications Notification[]
+  telegramLinks TelegramMemberLink[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, phone])
@@ -1272,4 +1274,32 @@ model TelegramLink {
   @@unique([organizationId, id])
   @@index([organizationId, staffId])
   @@map("telegram_links")
+}
+
+// A member's Telegram chat (docs/ADR/0018-member-telegram-bot.md). Made when the member
+// shares their own phone number with the bot; one per organization the member belongs to,
+// and one of a chat's links is the selected gym.
+model TelegramMemberLink {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  memberId       String    @map("member_id") @db.Uuid
+  chatId         BigInt    @map("chat_id")
+  // The phone Telegram confirmed; the link stops working if the member's phone changes.
+  phone          String
+  // Language of the bot's messages: uz, ru or en.
+  locale         String    @default("uz")
+  // The gym the chat's menu shows; one per chat.
+  selected       Boolean   @default(false)
+  linkedAt       DateTime  @map("linked_at") @db.Timestamptz(3)
+  revokedAt      DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  member       Member       @relation(fields: [organizationId, memberId], references: [organizationId, id])
+
+  @@unique([organizationId, id])
+  @@index([organizationId, memberId])
+  @@map("telegram_member_links")
 }
