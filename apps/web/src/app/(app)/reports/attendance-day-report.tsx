@@ -8,7 +8,7 @@ import {
 } from '@gatefit/shared';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 
 import { Field } from '@/components/form';
 import { Empty, LoadFailed, Loading } from '@/components/page-states';
@@ -20,18 +20,7 @@ import { Stat } from '../daily-report';
 import type { MemberScope } from '../members/member-scope';
 import { useMemberLocations } from '../members/member-ui';
 import { useCalendarDate, weekdayKey } from '../plans/plan-ui';
-
-const listClass =
-  'flex flex-col divide-y overflow-hidden rounded-lg border bg-card shadow-card [&>li]:transition-colors [&>li:hover]:bg-muted/50';
-
-function Block({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <h3 className="font-semibold">{title}</h3>
-      {children}
-    </div>
-  );
-}
+import { Block, listClass } from './report-ui';
 
 /**
  * A location's day of visits (docs/TZ.md F-8.1.2): who was expected by their training days

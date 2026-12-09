@@ -203,6 +203,21 @@ export class StaffService {
   }
 
   /** Loads a staff member for a rule check. Throws 404 when they are not in this organization. */
+  /** Staff names by their user id, archived staff included: for reports of who did what. */
+  async namesByUser(
+    tx: TenantTransaction,
+    userIds: readonly string[],
+  ): Promise<Map<string, string>> {
+    if (userIds.length === 0) {
+      return new Map();
+    }
+    const rows = await tx.staff.findMany({
+      where: { userId: { in: [...userIds] } },
+      select: { userId: true, firstName: true, lastName: true },
+    });
+    return new Map(rows.map((row) => [row.userId, `${row.lastName} ${row.firstName}`.trim()]));
+  }
+
   async findTarget(tx: TenantTransaction, staffId: string): Promise<StaffTarget> {
     const staff = await tx.staff.findFirst({
       where: { id: staffId, deletedAt: null },

@@ -1319,6 +1319,15 @@
   },
   "reports": {
     "title": "Reports",
+    "location": "Location",
+    "from": "From",
+    "to": "To",
+    "tabs": {
+      "attendance": "Attendance",
+      "plans": "Plans",
+      "cash": "Cash desk",
+      "debts": "Debts"
+    },
     "attendanceDay": {
       "title": "Attendance for the day",
       "location": "Location",
@@ -1353,6 +1362,74 @@
       "noneLongAbsent": "Nobody has been absent for long.",
       "lastVisit": "last on {date}",
       "neverCame": "never came"
+    },
+    "plans": {
+      "title": "By plan",
+      "empty": "No plan data for this location.",
+      "plan": "Plan",
+      "active": "Active (today)",
+      "frozen": "Frozen",
+      "endingSoon": "Ending in 7 days",
+      "sold": "Sold",
+      "soldAmount": "Sales",
+      "visits": "Visits"
+    },
+    "cash": {
+      "title": "Cash desk report",
+      "net": "Takings (net)",
+      "refunds": "{amount} refunded ({count})",
+      "invoicesPaid": "Bills paid",
+      "averageCheck": "Average bill",
+      "shiftsDifference": "Shift differences",
+      "shiftsCount": "{count} shifts",
+      "byMethod": "By payment method",
+      "byCategory": "What was paid for",
+      "byStaff": "By staff",
+      "count": "{count} payments",
+      "noPayments": "No payments in this period.",
+      "unknownStaff": "Unknown staff",
+      "categories": {
+        "membership": "Memberships",
+        "freeze_fee": "Freezes",
+        "shop": "Shop",
+        "other": "Other"
+      },
+      "shifts": "Cash shifts",
+      "noShifts": "No shifts were opened in this period.",
+      "opened": "Opened",
+      "closed": "Closed",
+      "stillOpen": "Open",
+      "opening": "Opening",
+      "cashIn": "Cash in",
+      "expected": "Expected",
+      "counted": "Counted",
+      "difference": "Difference"
+    },
+    "debts": {
+      "title": "Debts",
+      "total": "Total owed",
+      "members": "{count} members",
+      "membership": "Membership debt",
+      "shop": "Shop debt",
+      "dueSoon": "Due within 7 days",
+      "aging": "By age",
+      "age": "Overdue",
+      "invoices": "Bills",
+      "ages": {
+        "not_due": "Not yet due",
+        "d0_7": "0–7 days",
+        "d8_30": "8–30 days",
+        "d31_60": "31–60 days",
+        "d61_plus": "Over 60 days"
+      },
+      "debtors": "Debtors",
+      "noDebts": "Nobody owes anything.",
+      "overdue": "{days} days overdue",
+      "dueOn": "due {date}",
+      "split": "membership {membership} · shop {shop}",
+      "shopOnly": "shop",
+      "dueSoonTitle": "Due in the coming days",
+      "noneDueSoon": "Nothing falls due within a week."
     }
   }
 }

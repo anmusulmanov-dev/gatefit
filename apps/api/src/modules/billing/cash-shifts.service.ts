@@ -206,6 +206,53 @@ export class CashShiftsService {
     };
   }
 
+  /** Shifts of a location opened between two instants, oldest first, with their cash totals. */
+  async openedBetween(
+    tx: TenantTransaction,
+    locationId: string,
+    from: Date,
+    to: Date,
+  ): Promise<
+    {
+      id: string;
+      status: 'open' | 'closed';
+      openedAt: Date;
+      closedAt: Date | null;
+      openedBy: string;
+      closedBy: string | null;
+      openingMinor: bigint;
+      cashIn: bigint;
+      cashRefunds: bigint;
+      expectedMinor: bigint;
+      countedMinor: bigint | null;
+      differenceMinor: bigint | null;
+    }[]
+  > {
+    const rows = await tx.cashShift.findMany({
+      where: { locationId, deletedAt: null, openedAt: { gte: from, lt: to } },
+      orderBy: [{ openedAt: 'asc' }, { id: 'asc' }],
+    });
+    return Promise.all(
+      rows.map(async (row) => {
+        const totals = await this.totals(tx, row.id);
+        return {
+          id: row.id,
+          status: row.status,
+          openedAt: row.openedAt,
+          closedAt: row.closedAt,
+          openedBy: row.openedBy,
+          closedBy: row.closedBy,
+          openingMinor: row.openingMinor,
+          cashIn: totals.cashIn,
+          cashRefunds: totals.cashRefunds,
+          expectedMinor: row.expectedMinor ?? expectedCash(row.openingMinor, totals),
+          countedMinor: row.countedMinor,
+          differenceMinor: row.differenceMinor,
+        };
+      }),
+    );
+  }
+
   private async toDto(tx: TenantTransaction, row: ShiftRow): Promise<CashShiftDto> {
     const totals = await this.totals(tx, row.id);
     const dto: CashShiftTotalsDto = {

@@ -336,6 +336,64 @@ export class InvoicesService implements DebtFacts {
   }
 
   /** A member's unpaid shop invoices at a location, oldest first: their open tab. */
+  /**
+   * Every unpaid bill of a location with what is still owed on it, for the debt report.
+   * `lastDay` is the last day to pay in the location's calendar: the bill's due day, or the
+   * day it was made when it was owed at once.
+   */
+  async unpaidAt(
+    tx: TenantTransaction,
+    location: { id: string; timezone: string },
+  ): Promise<
+    {
+      id: string;
+      number: string;
+      kind: 'standard' | 'shop';
+      memberId: string | null;
+      owed: bigint;
+      lastDay: string;
+      dueAt: Date;
+    }[]
+  > {
+    const rows = await tx.invoice.findMany({
+      where: {
+        locationId: location.id,
+        status: { in: ['open', 'partially_paid'] },
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        number: true,
+        kind: true,
+        memberId: true,
+        totalMinor: true,
+        creditedMinor: true,
+        paidMinor: true,
+        status: true,
+        dueOn: true,
+        dueAt: true,
+      },
+      orderBy: [{ dueAt: 'asc' }, { id: 'asc' }],
+    });
+    return rows.flatMap((row) => {
+      const owed = balanceOf(row);
+      return owed > 0n
+        ? [
+            {
+              id: row.id,
+              number: row.number,
+              kind: row.kind,
+              memberId: row.memberId,
+              owed,
+              // Owed at once: due_at is the moment the bill was made.
+              lastDay: row.dueOn ? isoDate(row.dueOn) : localDate(row.dueAt, location.timezone),
+              dueAt: row.dueAt,
+            },
+          ]
+        : [];
+    });
+  }
+
   async openShopInvoices(
     tx: TenantTransaction,
     memberId: string,

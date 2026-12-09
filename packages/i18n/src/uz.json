@@ -1319,6 +1319,15 @@
   },
   "reports": {
     "title": "Hisobotlar",
+    "location": "Filial",
+    "from": "Dan",
+    "to": "Gacha",
+    "tabs": {
+      "attendance": "Davomat",
+      "plans": "Tariflar",
+      "cash": "Kassa",
+      "debts": "Qarzlar"
+    },
     "attendanceDay": {
       "title": "Kunlik davomat",
       "location": "Filial",
@@ -1353,6 +1362,74 @@
       "noneLongAbsent": "Uzoq vaqt kelmagan a'zo yo'q.",
       "lastVisit": "oxirgi marta {date}",
       "neverCame": "hali kelmagan"
+    },
+    "plans": {
+      "title": "Tariflar bo'yicha",
+      "empty": "Bu filialda tarif bo'yicha ma'lumot yo'q.",
+      "plan": "Tarif",
+      "active": "Faol (bugun)",
+      "frozen": "Muzlatilgan",
+      "endingSoon": "7 kunda tugaydi",
+      "sold": "Sotilgan",
+      "soldAmount": "Sotuv summasi",
+      "visits": "Tashriflar"
+    },
+    "cash": {
+      "title": "Kassa hisoboti",
+      "net": "Tushum (sof)",
+      "refunds": "{amount} qaytarilgan ({count} ta)",
+      "invoicesPaid": "To'langan hisoblar",
+      "averageCheck": "O'rtacha chek",
+      "shiftsDifference": "Smenalar farqi",
+      "shiftsCount": "{count} ta smena",
+      "byMethod": "To'lov usullari bo'yicha",
+      "byCategory": "Nima uchun to'langan",
+      "byStaff": "Xodimlar bo'yicha",
+      "count": "{count} ta to'lov",
+      "noPayments": "Bu davrda to'lov yo'q.",
+      "unknownStaff": "Noma'lum xodim",
+      "categories": {
+        "membership": "Abonement",
+        "freeze_fee": "Muzlatish",
+        "shop": "Do'kon",
+        "other": "Boshqa"
+      },
+      "shifts": "Kassa smenalari",
+      "noShifts": "Bu davrda smena ochilmagan.",
+      "opened": "Ochildi",
+      "closed": "Yopildi",
+      "stillOpen": "Ochiq",
+      "opening": "Boshlang'ich",
+      "cashIn": "Naqd kirim",
+      "expected": "Kutilgan",
+      "counted": "Sanalgan",
+      "difference": "Farq"
+    },
+    "debts": {
+      "title": "Qarzlar",
+      "total": "Jami qarz",
+      "members": "{count} ta a'zo",
+      "membership": "Abonement qarzi",
+      "shop": "Do'kon qarzi",
+      "dueSoon": "7 kunda to'lanishi kerak",
+      "aging": "Muddati bo'yicha",
+      "age": "Kechikish",
+      "invoices": "Hisoblar",
+      "ages": {
+        "not_due": "Muddati kelmagan",
+        "d0_7": "0–7 kun",
+        "d8_30": "8–30 kun",
+        "d31_60": "31–60 kun",
+        "d61_plus": "60 kundan ortiq"
+      },
+      "debtors": "Qarzdorlar",
+      "noDebts": "Qarzdor a'zo yo'q.",
+      "overdue": "{days} kun kechikkan",
+      "dueOn": "{date} gacha",
+      "split": "abonement {membership} · do'kon {shop}",
+      "shopOnly": "do'kon",
+      "dueSoonTitle": "Yaqin kunlarda to'lanishi kerak",
+      "noneDueSoon": "Bir hafta ichida muddati keladigan qarz yo'q."
     }
   }
 }

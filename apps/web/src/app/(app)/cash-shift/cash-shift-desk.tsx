@@ -16,14 +16,7 @@ import { useApiAction, useApiGet } from '@/lib/use-api';
 import { fromTyped } from '../billing/billing-ui';
 import type { MemberScope } from '../members/member-scope';
 import { useMemberLocations } from '../members/member-ui';
-import { useMoney } from '../plans/plan-ui';
-
-/** A signed minor amount ("-500000") for display. */
-function useSignedMoney() {
-  const money = useMoney();
-  return (minor: string, currency: string) =>
-    minor.startsWith('-') ? `−${money(minor.slice(1), currency)}` : money(minor, currency);
-}
+import { useMoney, useSignedMoney } from '../plans/plan-ui';
 
 /** The cash desk of a location (docs/TZ.md F-4.4): open, follow the totals, count and close. */
 export function CashShiftDesk({ scope }: { scope: MemberScope }) {
