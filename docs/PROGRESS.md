@@ -44,6 +44,26 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 | Davomat jadvali (F-3.3.2)         | Tayyor (2026-11-30)                         |
 | Haftalik tashrif limiti (F-2.2.1) | Tayyor (2026-11-30)                         |
 
+## 2026-12-09 — Hisobot: "tugayotganlar" va "uzaytirildi" tuzatildi, lokal to'liq sinov
+
+Nima qilindi:
+
+- Kunlik hisobot o'tgan kun uchun "tugayotganlar" ro'yxatini bo'sh qaytarardi: `endingBetween` endi `expired` abonementlarni ham sanaydi.
+- Oylik hisobotdagi "oyda tugaganlar" hali tugamagan (oxirgi kuni bugun yoki keyin) abonementlarni ham "uzaytirilmagan" deb sanardi: endi faqat kechagacha tugaganlar olinadi. Testlar: `calendar-month-plans`, `notifications`.
+- Lokal demo (demo.localhost) da qo'lda sinov:
+  - Qabulxona xodimi qo'shildi. Uning rolida qaytarish, hisobot va ombor ruxsatlari yo'q.
+  - Do'konga 49 ta mahsulot qo'shildi (jami 53), Chilonzorga kirim qilindi.
+  - Abonement sotildi: aralash to'lov (naqd va karta), qisman to'lov (qarzdor bo'ldi, keyin o'tkazma bilan yopildi) va qisman qaytarish. Ortiqcha qaytarish va to'langan hisobga to'lov rad etildi.
+  - Kirishlar: qo'lda kiritish va chiqish, "Hozir zalda". Muzlatilgan, qarzdor, vaqtdan tashqari va muddati o'tgan a'zolar uchun ogohlantirish auditda saqlanadi.
+  - Do'kon: begona xaridor (to'liq to'lovsiz rad), a'zoning ochiq hisobi va uni yopish (naqd va karta), qaytarish (ortiqchasi rad), qoldiqdan ko'p sotish rad, hisobdan chiqarish, inventarizatsiya.
+  - Kassa smenasi ochildi va yopildi (2 000 kamomad).
+  - Kunlik, oylik va do'kon hisobotlari amallar bilan so'mma-so'm mos keldi.
+
+Ma'lum muammolar:
+
+- TOTP majburiyligi rol nomiga (`owner`, `accountant`) bog'langan: boshqa nomli, to'liq ruxsatli rol TOTP siz kiradi.
+- Lokal demo ma'lumotida Whey protein kirimi tannarxi xato kiritilgan (sinov skripti), shuning uchun ombor qiymati juda katta ko'rinadi.
+
 ## 2026-12-01 — Hisobni hisobdan chiqarish tugmasi
 
 ### Qilindi

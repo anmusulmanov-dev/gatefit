@@ -332,6 +332,20 @@ describe('Notifications and the daily report (integration)', () => {
       expect(later.expiring.map((item) => item.member.id).sort()).toEqual(
         [first.id, second.id].sort(),
       );
+
+      // Once the hourly job has expired a membership, a report for a day before still lists it.
+      await admin.membership.update({
+        where: { id: cardSale.membership.id },
+        data: { status: 'expired' },
+      });
+      const looking = (
+        await owner
+          .get(
+            `/reports/daily?locationId=${location.id}&date=${addDays(cardSale.membership.endsOn, -3)}`,
+          )
+          .expect(200)
+      ).body as DailyReportDto;
+      expect(looking.expiring.map((item) => item.member.id)).toContain(first.id);
     });
 
     it('keeps staff to their locations and organizations apart', async () => {

@@ -196,11 +196,30 @@ describe('Calendar-month plans and the monthly report (integration)', () => {
       { planName: '20 kunlik', count: 3, amountMinor: '115700000' },
       { planName: 'Monthly', count: 1, amountMinor: '45000000' },
     ]);
-    // Ending in March: the mid-month one (not renewed) and the 1 March one (renewed for April).
-    expect(report.ending.total).toBe(2);
-    expect(report.ending.renewed).toBe(1);
-    expect(report.ending.notRenewed).toHaveLength(1);
-    expect(report.ending.notRenewed[0]?.endsOn).toBe('2027-03-31');
+    // Both March memberships end on the 31st: on the 16th neither has ended yet.
+    expect(report.ending).toEqual({ total: 0, renewed: 0, notRenewed: [] });
+  });
+
+  it('counts renewals of memberships once they have ended', async () => {
+    const onDay = async (now: string) => {
+      t.clock.set(now);
+      await signIn();
+      return (await owner.get(`/reports/monthly?locationId=${one.id}&month=2027-03`).expect(200))
+        .body as MonthlyReportDto;
+    };
+    try {
+      // The 31st is still the memberships' last day.
+      expect((await onDay('2027-03-31T07:00:00Z')).ending.total).toBe(0);
+      // From 1 April: the mid-month one (not renewed) and the 1 March one (renewed for April).
+      const report = await onDay('2027-04-01T07:00:00Z');
+      expect(report.ending.total).toBe(2);
+      expect(report.ending.renewed).toBe(1);
+      expect(report.ending.notRenewed).toHaveLength(1);
+      expect(report.ending.notRenewed[0]?.endsOn).toBe('2027-03-31');
+    } finally {
+      t.clock.set(MARCH_16_TASHKENT_NOON);
+      await signIn();
+    }
   });
 
   it('is this month by default, refuses a bad month and other organizations', async () => {

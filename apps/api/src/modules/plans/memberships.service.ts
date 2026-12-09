@@ -773,7 +773,8 @@ export class MembershipsService implements MembershipFacts {
 
   /**
    * Memberships sold at a location whose last day falls between two calendar days
-   * (inclusive), still in force: for the daily report's "ending soon".
+   * (inclusive), not cancelled: for the daily report's "ending soon". `expired` counts too,
+   * so a report for a past day still lists what was ending then.
    */
   async endingBetween(
     tx: TenantTransaction,
@@ -786,7 +787,7 @@ export class MembershipsService implements MembershipFacts {
         locationId,
         cancelledAt: null,
         deletedAt: null,
-        status: { in: ['active', 'frozen'] },
+        status: { in: ['active', 'frozen', 'expired'] },
         endsOn: { gte: dateColumn(firstDay), lte: dateColumn(lastDay) },
       },
       orderBy: [{ endsOn: 'asc' }, { id: 'asc' }],
