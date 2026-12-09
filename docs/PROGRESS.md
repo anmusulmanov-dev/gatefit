@@ -44,6 +44,18 @@ Har sessiya oxirida yangilanadi: nima qilindi, nima qoldi, ma'lum muammolar.
 | Davomat jadvali (F-3.3.2)         | Tayyor (2026-11-30)                         |
 | Haftalik tashrif limiti (F-2.2.1) | Tayyor (2026-11-30)                         |
 
+## 2026-12-09 — Panelda vaqt filial soati bo'yicha; demo klub yangilandi
+
+Nima qilindi:
+
+- Prod va staging'da panel vaqtlarni UTC da ko'rsatardi (Toshkentdan 5 soat orqada): "Hozir zalda", to'lovlar jurnali, kassa, chek, do'kon. Sabab: next-intl `timeZone` berilmagani uchun serverning zonasini (konteynerda UTC) olardi; lokalda kompyuter Toshkentda bo'lgani uchun ko'rinmasdi.
+- Endi `(app)/layout.tsx` tanlangan filialning `timezone` ini beradi; `i18n/request.ts` da standart `UTC` aniq yozildi. E2e web serveri `TZ=UTC` bilan ishlaydi va `reception-sale` to'lov vaqti Toshkent soatida ekanini tekshiradi.
+- demo.gatefit.uz (`demo` tashkiloti, "Namuna") klientga ko'rsatish uchun yangilandi: zaxira `/srv/backups/gatefit/before-demo-refresh-20261209.dump`, tarix 8 kun oldinga surildi (kechagacha), katalog yuklagich bilan 49 mahsulot (jami 54) va kirim, eski ochiq smenalar yopildi, bugungi sotuv, uzaytirish, kirish va do'kon savdosi qo'shildi.
+
+Ma'lum muammolar:
+
+- A'zo ilovasida (`apps/member`) to'lov sanasi hali UTC kuni bo'yicha: Toshkentda 00:00–05:00 orasidagi to'lov oldingi kun bo'lib ko'rinadi. A'zo `/me` javobida filial zonasi yo'q.
+
 ## 2026-12-09 — TOTP majburiyligi rol nomiga emas, ruxsatlarga bog'landi
 
 Nima qilindi:

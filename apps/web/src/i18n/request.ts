@@ -7,5 +7,8 @@ import { getRequestConfig } from 'next-intl/server';
 export default getRequestConfig(async () => {
   const cookieStore = await cookies();
   const locale = resolveLocale(cookieStore.get(LOCALE_COOKIE)?.value);
-  return { locale, messages: messages[locale] };
+  // Explicit, so a page renders the same on any server: without it next-intl takes the
+  // server's own zone (UTC in the containers). Pages of an organization override it with
+  // their location's zone in (app)/layout.tsx.
+  return { locale, messages: messages[locale], timeZone: 'UTC' };
 });
