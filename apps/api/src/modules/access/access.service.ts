@@ -592,6 +592,69 @@ export class AccessService {
     return days;
   }
 
+  /**
+   * Allowed entries here between two instants: each member's first entry and count, and the
+   * entries by local hour. For the day's attendance report.
+   */
+  async entriesBetween(
+    tx: TenantTransaction,
+    location: { id: string; timezone: string },
+    from: Date,
+    to: Date,
+  ): Promise<{
+    members: Map<string, { firstAt: Date; entries: number }>;
+    byHour: { hour: number; entries: number }[];
+  }> {
+    const [members, hours] = await Promise.all([
+      tx.$queryRaw<{ member_id: string; first_at: Date; entries: bigint }[]>`
+        SELECT member_id, MIN(at) AS first_at, COUNT(*)::bigint AS entries
+        FROM check_ins
+        WHERE location_id = ${location.id}::uuid AND result = 'allowed' AND direction = 'in'
+          AND at >= ${from} AND at < ${to}
+        GROUP BY member_id`,
+      tx.$queryRaw<{ hour: number; entries: bigint }[]>`
+        SELECT EXTRACT(HOUR FROM at AT TIME ZONE ${location.timezone})::int AS hour,
+               COUNT(*)::bigint AS entries
+        FROM check_ins
+        WHERE location_id = ${location.id}::uuid AND result = 'allowed' AND direction = 'in'
+          AND at >= ${from} AND at < ${to}
+        GROUP BY 1
+        ORDER BY 1`,
+    ]);
+    return {
+      members: new Map(
+        members.map((row) => [
+          row.member_id,
+          { firstAt: row.first_at, entries: Number(row.entries) },
+        ]),
+      ),
+      byHour: hours.map((row) => ({ hour: row.hour, entries: Number(row.entries) })),
+    };
+  }
+
+  /**
+   * Each member's last allowed entry at any location of the organization between two
+   * instants, as a calendar day in the given time zone. Members without one are left out.
+   */
+  async lastVisitDays(
+    tx: TenantTransaction,
+    timezone: string,
+    memberIds: readonly string[],
+    from: Date,
+    to: Date,
+  ): Promise<Map<string, string>> {
+    if (memberIds.length === 0) {
+      return new Map();
+    }
+    const rows = await tx.$queryRaw<{ member_id: string; day: string }[]>`
+      SELECT member_id, to_char(MAX(at) AT TIME ZONE ${timezone}, 'YYYY-MM-DD') AS day
+      FROM check_ins
+      WHERE member_id = ANY(${[...memberIds]}::uuid[]) AND result = 'allowed'
+        AND direction = 'in' AND at >= ${from} AND at < ${to}
+      GROUP BY member_id`;
+    return new Map(rows.map((row) => [row.member_id, row.day]));
+  }
+
   /** Members whose latest allowed movement here today was coming in, latest first. */
   private async insideNow(
     tx: TenantTransaction,

@@ -1,6 +1,13 @@
 import {
   addDays,
+  type AttendanceDayDto,
+  type AttendanceDayQuery,
+  type AttendanceDayRowDto,
   type AttendanceDto,
+  type AttendanceGroupDto,
+  type AttendancePlanLineDto,
+  isoWeekday,
+  LONG_ABSENT_DAYS,
   type AttendanceQuery,
   MORNING_ENDS_BY,
   type DailyReportDto,
@@ -25,6 +32,9 @@ import { OrganizationService } from '../tenancy/organization.service';
 
 /** How far ahead "ending soon" looks, in days after the report's day. */
 const ENDING_SOON_DAYS = 7;
+
+/** How far back the day's report looks for a member's last visit. */
+const LAST_VISIT_LOOKBACK_DAYS = 365;
 
 /**
  * The daily summary of a location (docs/TZ.md F-8.1). Owns no tables: every figure comes
@@ -152,9 +162,7 @@ export class ReportsService {
               member,
               planName: line.planName,
               trainingDays: line.trainingDays,
-              morning:
-                line.timeWindows.length > 0 &&
-                line.timeWindows.every((window) => window.to <= MORNING_ENDS_BY),
+              morning: isMorning(line.timeWindows),
               startsOn: line.startsOn < firstDay ? firstDay : line.startsOn,
               endsOn: line.endsOn > lastDay ? lastDay : line.endsOn,
               visits: visits.get(line.memberId) ?? [],
@@ -177,6 +185,138 @@ export class ReportsService {
     };
   }
 
+  /**
+   * A location's attendance on one day (docs/TZ.md F-8.1.2): members with a membership in
+   * force, whether the day is one of their training days, who came, who did not, who came on
+   * another day than theirs, by group, plan and hour, and who has not come for long.
+   */
+  async attendanceDay(
+    tx: TenantTransaction,
+    caller: StaffCaller,
+    query: AttendanceDayQuery,
+  ): Promise<AttendanceDayDto> {
+    const location = await this.locationFor(tx, caller, query.locationId);
+    const zone = location.timezone;
+    const now = this.clock.now();
+    const today = localDate(now, zone);
+    const date = query.date ?? today;
+    const from = startOfLocalDay(date, zone);
+    const to = startOfLocalDay(addDays(date, 1), zone);
+    const weekday = isoWeekday(date);
+
+    const [lines, entered, visits, inGym] = await Promise.all([
+      this.memberships.onDay(tx, location.id, date, to),
+      this.access.entriesBetween(tx, location, from, to),
+      this.access.dayVisits(tx, location.id, from, to),
+      date === today ? this.access.occupancy(tx, caller, location.id) : null,
+    ]);
+    const lineOf = new Map(lines.map((line) => [line.memberId, line]));
+    const ids = [...new Set([...lineOf.keys(), ...entered.members.keys()])];
+    const [contacts, lastVisits] = await Promise.all([
+      this.members.contactsOf(tx, ids),
+      this.access.lastVisitDays(
+        tx,
+        zone,
+        ids,
+        startOfLocalDay(addDays(date, -LAST_VISIT_LOOKBACK_DAYS), zone),
+        to,
+      ),
+    ]);
+
+    const rows: AttendanceDayRowDto[] = ids.flatMap((id) => {
+      const member = contacts.get(id);
+      if (!member) {
+        return [];
+      }
+      const line = lineOf.get(id);
+      const entry = entered.members.get(id);
+      const trainingDays = line?.trainingDays ?? [];
+      return [
+        {
+          member,
+          planName: line?.planName ?? null,
+          trainingDays,
+          morning: line ? isMorning(line.timeWindows) : false,
+          expected:
+            line !== undefined && (trainingDays.length === 0 || trainingDays.includes(weekday)),
+          frozen: line?.frozen ?? false,
+          firstEntryAt: entry ? entry.firstAt.toISOString() : null,
+          entries: entry?.entries ?? 0,
+          lastVisitOn: lastVisits.get(id) ?? null,
+        },
+      ];
+    });
+    const byName = (a: AttendanceDayRowDto, b: AttendanceDayRowDto) =>
+      a.member.lastName.localeCompare(b.member.lastName) ||
+      a.member.firstName.localeCompare(b.member.firstName);
+    const active = rows.filter((row) => row.planName !== null && !row.frozen);
+    const came = rows
+      .filter((row) => row.firstEntryAt !== null)
+      .sort((a, b) => (a.firstEntryAt ?? '').localeCompare(b.firstEntryAt ?? '') || byName(a, b));
+    const missed = active.filter((row) => row.expected && row.firstEntryAt === null).sort(byName);
+    // Absent since before this day: none of the last LONG_ABSENT_DAYS days, the day included.
+    const absentSince = addDays(date, 1 - LONG_ABSENT_DAYS);
+    const longAbsent = active
+      .filter((row) => {
+        if (row.lastVisitOn !== null) {
+          return row.lastVisitOn < absentSince;
+        }
+        const startsOn = lineOf.get(row.member.id)?.startsOn ?? date;
+        return startsOn < absentSince;
+      })
+      .sort((a, b) => (a.lastVisitOn ?? '').localeCompare(b.lastVisitOn ?? '') || byName(a, b));
+
+    const groups = new Map<string, AttendanceGroupDto>();
+    const plans = new Map<string, AttendancePlanLineDto>();
+    for (const row of active) {
+      const key = `${row.morning ? 'm' : 'a'}:${row.trainingDays.join(',')}`;
+      const group = groups.get(key) ?? {
+        trainingDays: row.trainingDays,
+        morning: row.morning,
+        members: 0,
+        expected: row.expected,
+        came: 0,
+      };
+      group.members += 1;
+      group.came += row.firstEntryAt !== null ? 1 : 0;
+      groups.set(key, group);
+      const planName = row.planName ?? '';
+      const plan = plans.get(planName) ?? { planName, members: 0, came: 0 };
+      plan.members += 1;
+      plan.came += row.firstEntryAt !== null ? 1 : 0;
+      plans.set(planName, plan);
+    }
+
+    return {
+      date,
+      today,
+      location: { id: location.id, name: location.name, timezone: zone },
+      inGymNow: inGym?.count ?? null,
+      visits,
+      summary: {
+        inForce: active.length,
+        frozen: rows.filter((row) => row.planName !== null && row.frozen).length,
+        expected: active.filter((row) => row.expected).length,
+        expectedCame: active.filter((row) => row.expected && row.firstEntryAt !== null).length,
+        offSchedule: active.filter((row) => !row.expected && row.firstEntryAt !== null).length,
+        otherVisitors: came.filter((row) => row.planName === null).length,
+      },
+      byGroup: [...groups.values()].sort(
+        (a, b) =>
+          Number(b.expected) - Number(a.expected) ||
+          b.members - a.members ||
+          a.trainingDays.join(',').localeCompare(b.trainingDays.join(',')),
+      ),
+      byPlan: [...plans.values()].sort(
+        (a, b) => b.members - a.members || a.planName.localeCompare(b.planName),
+      ),
+      byHour: entered.byHour,
+      came,
+      missed,
+      longAbsent,
+    };
+  }
+
   private async locationFor(tx: TenantTransaction, caller: StaffCaller, locationId: string) {
     const location = await this.organizations.findLocation(tx, locationId);
     if (!location) {
@@ -187,6 +327,11 @@ export class ReportsService {
     }
     return location;
   }
+}
+
+/** A plan whose entry hours all end by MORNING_ENDS_BY makes its holders the morning group. */
+function isMorning(timeWindows: readonly { from: string; to: string }[]): boolean {
+  return timeWindows.length > 0 && timeWindows.every((window) => window.to <= MORNING_ENDS_BY);
 }
 
 /** The first and last day of a `YYYY-MM` month. */

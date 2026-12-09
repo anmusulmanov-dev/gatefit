@@ -107,6 +107,7 @@ Uch daraja: platforma, tashkilot, filial. Huquqlar ruxsatlar (permissions) to'pl
 ### 3.8. Hisobotlar
 - F-8.1 (M) Kunlik xulosa: tushum, yangi a'zolar, tashriflar, muddati tugayotganlar.
 - F-8.1.1 (M) Oy xulosasi (bosh sahifada, filial va oy bo'yicha): sof tushum va to'lov usullari, tariflar bo'yicha sotilgan abonementlar (soni va summasi), tashriflar, shu oyda tugagan abonementlardan nechtasi yangilangani va yangilamaganlar ro'yxati (telefoni bilan). Joriy etildi (2026-11-29).
+- F-8.1.2 (M) Kunlik davomat ("Hisobotlar" sahifasi, `reports.daily`, filial va kun bo'yicha): hozir zalda; kelganlar; mashg'ulot kunlari bo'yicha bugun kelishi kerak bo'lganlar va ulardan kelganlari; kelmaganlar ro'yxati (telefoni bilan, muzlatilganlar hisobga olinmaydi); o'z kunidan boshqa kuni kelganlar va filial abonementisiz kelganlar; mashg'ulot kunlari guruhlari (ertalabkilar alohida) va tariflar bo'yicha "keldi / jami"; soatlar bo'yicha kirishlar; 14 kundan beri kelmaganlar (oxirgi kelgan kuni bilan). "Grafik" — tarifdagi mashg'ulot kunlari va kirish soatlari. Joriy etildi (2026-12-09).
 - F-8.2 (1) MRR, o'rtacha chek, qarzlar, to'lov usullari.
 - F-8.3 (1) Churn, saqlanish, faollik, gavjum soatlar.
 - F-8.4 (1) Xodimlar: sotuv, komissiya.
